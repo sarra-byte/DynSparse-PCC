@@ -1,137 +1,365 @@
-import torch
-import numpy as np
-import os
-from pcc_model import PCCModel
-from coder import Coder
-import time
-from data_utils import load_sparse_tensor, sort_spare_tensor, scale_sparse_tensor
-from data_utils import write_ply_ascii_geo, read_ply_ascii_geo
-from pc_error import pc_error
-device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+"""Exploratory reproducible CPU benchmark. Run from PCGCv2 root."""
+from instrumentation import *
+from dyn_pruning import prune, geometry_score
+import argparse, json, platform, hashlib, uuid
+from datetime import datetime
+from pathlib import Path
 
 
-def test(filedir, ckptdir_list, outdir, resultdir, scaling_factor=1.0, rho=1.0, res=1024):
-    # load data
-    start_time = time.time()
-    x = load_sparse_tensor(filedir, device)
-    print('Loading Time:\t', round(time.time() - start_time, 4), 's')
-    # x = sort_spare_tensor(input_data)
+def log(message):
+    print(message, flush=True)
 
-    # output filename
-    if not os.path.exists(outdir): os.makedirs(outdir)
-    filename = os.path.join(outdir, os.path.split(filedir)[-1].split('.')[0])
-    print('output filename:\t', filename)
-    
-    # load model
-    model = PCCModel().to(device)
 
-    for idx, ckptdir in enumerate(ckptdir_list):
-        print('='*10, idx+1, '='*10)
-        # load checkpoints
-        assert os.path.exists(ckptdir)
-        ckpt = torch.load(ckptdir)
-        model.load_state_dict(ckpt['model'])
-        print('load checkpoint from \t', ckptdir)
-        coder = Coder(model=model, filename=filename)
+def counts(m):
+    return sum(p.numel() for p in m.parameters()),sum(torch.count_nonzero(p).item() for p in m.parameters())
 
-        # postfix: rate index
-        postfix_idx = '_r'+str(idx+1)
 
-        # down-scale
-        if scaling_factor!=1: 
-            x_in = scale_sparse_tensor(x, factor=scaling_factor)
-        else: 
-            x_in = x
+def once(fn):
+    wall0=time.time(); t0=time.perf_counter_ns()
+    out=fn()
+    t1=time.perf_counter_ns(); wall1=time.time()
+    return out, (wall0,wall1), (t1-t0)/1e9
 
-        # encode
-        start_time = time.time()
-        _ = coder.encode(x_in, postfix=postfix_idx)
-        print('Enc Time:\t', round(time.time() - start_time, 3), 's')
-        time_enc = round(time.time() - start_time, 3)
 
-        # decode
-        start_time = time.time()
-        x_dec = coder.decode(postfix=postfix_idx, rho=rho)
-        print('Dec Time:\t', round(time.time() - start_time, 3), 's')
-        time_dec = round(time.time() - start_time, 3)
+def energy(mon, window, elapsed):
+    w=mon.window(*window) if mon else dict(E=NAN,ok=False,n=0,why='disabled',dt=NAN)
+    return dict(seconds=elapsed,median_s=elapsed,energy_J=w['E'],power_W=w['E']/elapsed if elapsed>0 else NAN,n=1,samples=w['n'],valid=w['ok'],reason=w['why'],sample_dt=w['dt'])
 
-        # up-scale
-        if scaling_factor!=1: 
-            x_dec = scale_sparse_tensor(x_dec, factor=1.0/scaling_factor)
 
-        # bitrate
-        bits = np.array([os.path.getsize(filename + postfix_idx + postfix)*8 \
-                                for postfix in ['_C.bin', '_F.bin', '_H.bin', '_num_points.bin']])
-        bpps = (bits/len(x)).round(3)
-        print('bits:\t', sum(bits), '\nbpps:\t',  sum(bpps).round(3))
-
-        # distortion
-        start_time = time.time()
-        write_ply_ascii_geo(filename+postfix_idx+'_dec.ply', x_dec.C.detach().cpu().numpy()[:,1:])
-        print('Write PC Time:\t', round(time.time() - start_time, 3), 's')
-
-        start_time = time.time()
-        pc_error_metrics = pc_error(filedir, filename+postfix_idx+'_dec.ply', 
-                                    res=res, normal=True, show=False)
-        print('PC Error Metric Time:\t', round(time.time() - start_time, 3), 's')
-        print('D1 PSNR:\t', pc_error_metrics["mseF,PSNR (p2point)"][0])
-
-        # save results
-        results = pc_error_metrics
-        results["num_points(input)"] = len(x)
-        results["num_points(output)"] = len(x_dec)
-        results["resolution"] = res
-        results["bits"] = sum(bits).round(3)
-        results["bits"] = sum(bits).round(3)
-        results["bpp"] = sum(bpps).round(3)
-        results["bpp(coords)"] = bpps[0]
-        results["bpp(feats)"] = bpps[1]
-        results["time(enc)"] = time_enc
-        results["time(dec)"] = time_dec
-        if idx == 0:
-            all_results = results.copy(deep=True)
-        else: 
-            all_results = all_results.append(results, ignore_index=True)
-        csv_name = os.path.join(resultdir, os.path.split(filedir)[-1].split('.')[0]+'.csv')
-        all_results.to_csv(csv_name, index=False)
-        print('Wrile results to: \t', csv_name)
-
-    return all_results
-        
-
-if __name__ == '__main__':
-    import argparse
-    parser = argparse.ArgumentParser(
-        formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument("--filedir", default='../../../testdata/8iVFB/longdress_vox10_1300.ply')
-    parser.add_argument("--outdir", default='./output')
-    parser.add_argument("--resultdir", default='./results')
-    parser.add_argument("--scaling_factor", type=float, default=1.0, help='scaling_factor')
-    parser.add_argument("--res", type=int, default=1024, help='resolution')
-    parser.add_argument("--rho", type=float, default=1.0, help='the ratio of the number of output points to the number of input points')
-    args = parser.parse_args()
-
-    if not os.path.exists(args.outdir): os.makedirs(args.outdir)
-    if not os.path.exists(args.resultdir): os.makedirs(args.resultdir)
-    ckptdir_list = ['./ckpts/r1_0.025bpp.pth', './ckpts/r2_0.05bpp.pth', 
-                    './ckpts/r3_0.10bpp.pth', './ckpts/r4_0.15bpp.pth', 
-                    './ckpts/r5_0.25bpp.pth', './ckpts/r6_0.3bpp.pth', 
-                    './ckpts/r7_0.4bpp.pth']
-
-    all_results = test(args.filedir, ckptdir_list, args.outdir, args.resultdir, scaling_factor=args.scaling_factor, rho=args.rho, res=args.res)
-
-    # plot RD-curve
+def plots(root, df, summary):
+    import matplotlib
+    matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(figsize=(7, 4))
-    plt.plot(np.array(all_results["bpp"][:]), np.array(all_results["mseF,PSNR (p2point)"][:]), 
-            label="D1", marker='x', color='red')
-    plt.plot(np.array(all_results["bpp"][:]), np.array(all_results["mseF,PSNR (p2plane)"][:]), 
-            label="D2", marker='x', color='blue')
-    filename = os.path.split(args.filedir)[-1][:-4]
-    plt.title(filename)
-    plt.xlabel('bpp')
-    plt.ylabel('PSNR')
-    plt.grid(ls='-.')
-    plt.legend(loc='lower right')
-    fig.savefig(os.path.join(args.resultdir, filename+'.jpg'))
+    def save(name, xlabel, ylabel, cols, x='bpp'):
+        fig, ax=plt.subplots(figsize=(6.4,4.2))
+        plotted=False
+        for col,label in cols:
+            if col not in summary: continue
+            y=summary[col]; valid=np.isfinite(y)&np.isfinite(summary[x])
+            if not valid.any(): continue
+            xx=summary[x]; yy=y.where(valid); order=np.argsort(xx.to_numpy()); ax.plot(xx.iloc[order],yy.iloc[order], 'o-',label=label)
+            plotted=True
+        ax.set(xlabel=xlabel,ylabel=ylabel); ax.grid(alpha=.25)
+        if plotted: ax.legend()
+        else: ax.text(.5,.5,'No valid measurements',transform=ax.transAxes,ha='center')
+        fig.tight_layout(); fig.savefig(root/name,dpi=300)
+        if name!='rd.jpg': fig.savefig(root/Path(name).with_suffix('.pdf'))
+        plt.close(fig)
+    save('rd.jpg','Bits / input point','PSNR (dB)', [('mseF,PSNR (p2point)','D1'),('mseF,PSNR (p2plane)','D2')])
+    save('latency.png','Bits / input point','Latency (s)', [('enc_seconds','Encoder'),('dec_seconds','Decoder'),('latency_codec_s','Total')])
+    save('energy.png','Bits / input point','CPU package energy (J)', [('enc_energy_J','Encoder'),('dec_energy_J','Decoder'),('energy_codec_J','Total')])
+    save('power.png','Bits / input point','CPU package power (W)', [('enc_power_W','Encoder'),('dec_power_W','Decoder'),('idle_power_W','Idle'),('power_codec_W','Codec')])
+    save('macs.png','Bits / input point','Sparse convolution MACs (G)', [('macs_enc_G','Encoder'),('macs_dec_G','Decoder')])
+    if 'mseF,PSNR (p2point)' in summary:
+        save('energy_psnr.png','PSNR D1 (dB)','CPU package energy (J)', [('energy_codec_J','Total')], x='mseF,PSNR (p2point)') if 'mseF,PSNR (p2point)' in summary else None
+    save('energy_per_point.png','Bits / input point','CPU package energy (J / million input points)', [('energy_J_per_million_points','Codec')])
+    save('memory.png','Bits / input point','Sampled peak RSS (MiB)', [('mem_peak_MiB','Codec')])
+    save('parameters.png','Bits / input point','Parameters (millions)', [('params_M','Active model'),('bank_M','Profile bank')])
+    save('phases.png','Bits / input point','Inclusive phase latency (s)', [(c,c[:-2]) for c in ['neural_enc_s','neural_dec_s','features_enc_s','features_dec_s','coords_enc_s','coords_dec_s']])
 
+
+def atomic_csv(df, path):
+    tmp = path.with_suffix('.tmp')
+    df.to_csv(tmp, index=False)
+    os.replace(tmp, path)
+
+
+def start_monitor(a, root, name):
+    for attempt in range(3):
+        mon = EnergiBridgeMonitor(a.eb_path, str(root), name + '_a' + str(attempt+1), a.eb_interval, 3*a.eb_interval/1000, a.eb_wrap_j)
+        try:
+            mon.start()
+            return mon
+        except Exception as exc:
+            mon.stop()
+            log(f'[EB] startup attempt {attempt+1}/3: {exc}')
+            if attempt < 2: time.sleep(2)
+    raise RuntimeError('EnergiBridge startup failed; resume later with --resume')
+
+
+def load_repetitions(root):
+    detail = root/'diagnostics.csv'
+    if not detail.exists(): detail = root/'repetitions.csv'
+    if detail.exists():
+        df = pd.read_csv(detail)
+    else:
+        df = pd.read_csv(root/'raw.csv')
+    if not {'rate','repeat','enc_valid','dec_valid','idle_valid'}.issubset(df.columns):
+        raise RuntimeError('Individual repetitions missing; restore repetitions.csv or legacy raw.csv')
+    if df.duplicated(['rate','repeat']).any():
+        raise RuntimeError('Duplicate cycle IDs')
+    return df
+
+
+# Public metrics only; full acquisition records remain in diagnostics.csv.
+METRICS = ['ratio','bpp','bits','bpp_coords','bpp_feats','input_points','output_points',
+    'mseF,PSNR (p2point)','mseF,PSNR (p2plane)','mseF (p2point)','mseF (p2plane)',
+    'enc_energy_J','dec_energy_J','energy_codec_J','enc_power_W','dec_power_W','power_codec_W','idle_power_W',
+    'enc_seconds','dec_seconds','latency_codec_s','mem_peak_MiB',
+    'sparse_conv_macs_enc','sparse_conv_macs_dec','sparse_conv_macs_codec',
+    'params','params_nonzero','original_params','profile_bank_params','physical_param_sparsity','weight_sparsity',
+    'geometry_score','neural_enc_s','neural_dec_s','features_enc_s','features_dec_s','coords_enc_s','coords_dec_s',
+    'energy_J_per_million_points']
+PRUNING = ['ratio','params','params_nonzero','original_params','profile_bank_params','physical_param_sparsity','weight_sparsity','geometry_score','eligible_channels','selected_removed_channels','physical_removed_channels','masked_channels']
+METRICS = METRICS + [c for c in PRUNING if c not in METRICS]
+PUBLIC = [c for c in METRICS if c not in PRUNING]
+VARIABLE = ['enc_energy_J','dec_energy_J','energy_codec_J','enc_power_W','dec_power_W','power_codec_W','idle_power_W',
+    'enc_seconds','dec_seconds','latency_codec_s','mem_peak_MiB','neural_enc_s','neural_dec_s','features_enc_s','features_dec_s','coords_enc_s','coords_dec_s','energy_J_per_million_points']
+
+
+def aggregate(root, rows, expected):
+    df = pd.DataFrame(rows).sort_values(['rate','repeat'])
+    if df.empty: raise RuntimeError('No completed cycles')
+    # Save the complete record first: resume never depends on aggregate tables.
+    atomic_csv(df, root/'diagnostics.csv')
+    df = df.copy()
+    for phase in ('enc','dec','idle'):
+        valid = df[phase+'_valid'].astype(str).str.lower().eq('true')
+        cols = [phase+'_power_W'] + ([phase+'_energy_J'] if phase != 'idle' else [])
+        df.loc[~valid, cols] = np.nan
+    df['energy_codec_J'] = df.enc_energy_J + df.dec_energy_J
+    df['power_codec_W'] = df.energy_codec_J / df.latency_codec_s.where(df.latency_codec_s>0)
+    df['energy_J_per_million_points'] = df.energy_codec_J * 1e6 / df.input_points.where(df.input_points>0)
+    df['sparse_conv_macs_codec'] = df.sparse_conv_macs_enc + df.sparse_conv_macs_dec
+    df['bpp_coords'] = df['bits_C.bin'] / df.input_points.where(df.input_points>0)
+    df['bpp_feats'] = df['bits_F.bin'] / df.input_points.where(df.input_points>0)
+    for c in METRICS:
+        if c not in df: df[c] = np.nan
+        df[c] = pd.to_numeric(df[c],errors='coerce').replace([np.inf,-np.inf],np.nan)
+    atomic_csv(df[['rate','repeat','mode']+PUBLIC],root/'repetitions.csv')
+    g=df.groupby('rate',sort=True)
+    summary=g[METRICS].median()
+    summary.insert(0,'mode',g['mode'].agg(lambda x: x.iloc[0] if x.nunique(dropna=False)==1 else 'mixed'))
+    summary.insert(1,'repeats_completed',g.size())
+    summary.insert(2,'repeats_expected',expected)
+    # Unqualified metric names are medians. Mean and sample SD for variable metrics only.
+    for c in VARIABLE:
+        summary[c+'_mean']=g[c].mean()
+        summary[c+'_std']=g[c].std(ddof=1)
+    public = summary.drop(columns=PRUNING)
+    atomic_csv(public.reset_index(),root/'raw.csv')
+    atomic_csv(public.reset_index(),root/'summary.csv')
+    pruning = summary[PRUNING].copy()
+    pruning.insert(0,'mode',summary['mode'])
+    pruning['effective_channel_pruning_pct']=100*pruning.selected_removed_channels/pruning.eligible_channels.where(pruning.eligible_channels>0)
+    atomic_csv(pruning.reset_index(),root/'pruning_structure.csv')
+    stats=g[METRICS].agg(['mean','std','median','count'])
+    stats.columns=[f'{metric}_{stat}' for metric,stat in stats.columns]
+    atomic_csv(stats.reset_index(),root/'statistics.csv')
+    return df,summary,METRICS
+
+
+def compare(root, baseline, current, current_df):
+    baseline=Path(baseline)
+    if baseline.resolve()==root.resolve(): raise ValueError('Baseline must be a separate experiment')
+    bc=json.loads((baseline/'config.json').read_text()); cc=json.loads((root/'config.json').read_text())
+    keys=['input_sha256','res','rho','scaling_factor','threads','energy_source','eb_interval','eb_wrap_j','idle_seconds','warmup','mem_period','profiling','torch','platform','repeats']
+    differences=[k for k in keys if k not in bc or k not in cc or bc[k]!=cc[k]]
+    if bc.get('mode')!='dense' or differences: raise ValueError('Incompatible dense baseline: '+', '.join(differences))
+    if cc.get('mode')=='dense': raise ValueError('Comparison target must be pruned')
+    # Checkpoint identity is verified when hashes are available on both sides.
+    bh=bc.get('checkpoint_sha256'); ch=cc.get('checkpoint_sha256')
+    if bh and ch and any(bh.get(str(r))!=ch.get(str(r)) or not bh.get(str(r)) for r in current.index): raise ValueError('Checkpoint mismatch')
+    bd=load_repetitions(baseline)
+    for phase in ('enc','dec','idle'):
+        valid=bd[phase+'_valid'].astype(str).str.lower().eq('true')
+        for col in [phase+'_power_W']+([phase+'_energy_J'] if phase!='idle' else []): bd.loc[~valid,col]=np.nan
+    bd['energy_codec_J']=bd.enc_energy_J+bd.dec_energy_J
+    bd['power_codec_W']=bd.energy_codec_J/bd.latency_codec_s.where(bd.latency_codec_s>0)
+    bd['energy_J_per_million_points']=bd.energy_codec_J*1e6/bd.input_points.where(bd.input_points>0)
+    bd['sparse_conv_macs_codec']=bd.sparse_conv_macs_enc+bd.sparse_conv_macs_dec
+    bg=bd.groupby('rate'); cg=current_df.groupby('rate')
+    if not set(current.index).issubset(bg.groups): raise ValueError('Missing baseline rates')
+    out=pd.read_csv(root/'pruning_structure.csv').set_index('rate')
+    names={'mseF,PSNR (p2point)':'psnr_d1_dB','mseF,PSNR (p2plane)':'psnr_d2_dB','mseF (p2point)':'mse_d1','mseF (p2plane)':'mse_d2'}
+    metrics=['params','params_nonzero','profile_bank_params','bpp','bits','mseF,PSNR (p2point)','mseF,PSNR (p2plane)','mseF (p2point)','mseF (p2plane)']+[c for c in PUBLIC if c in VARIABLE or c.startswith('sparse_conv_macs')]
+    comparison={}
+    for c in dict.fromkeys(metrics):
+        if c not in bd or c not in current_df: continue
+        label=names.get(c,c); before=bg[c].median().reindex(out.index); after=cg[c].median().reindex(out.index)
+        comparison[label+'_before']=before; comparison[label+'_after']=after
+        comparison[label+'_n_before']=bg[c].count(); comparison[label+'_n_after']=cg[c].count()
+        if 'PSNR' in c: comparison[label+'_delta']=after-before
+        else: comparison[label+'_reduction_pct']=100*(before-after)/before.where(before>0)
+    out=pd.concat([out,pd.DataFrame(comparison,index=out.index)],axis=1)
+    atomic_csv(out.reset_index(),root/'pruning_analysis.csv')
+    (root/'pruning_comparison.json').write_text(json.dumps({'baseline':str(baseline.resolve()),'aggregation':'median of valid repetitions, independent runs','checkpoint_hashes_verified':bool(bh and ch),'matched_config_keys':keys},indent=2))
+
+
+def finalize(root, rows, expected, baseline=None):
+    df,summary,numeric=aggregate(root,rows,expected)
+    summary=summary.copy()
+    summary['macs_enc_G']=summary.sparse_conv_macs_enc/1e9
+    summary['macs_dec_G']=summary.sparse_conv_macs_dec/1e9
+    summary['params_M']=summary.params/1e6
+    summary['bank_M']=summary.profile_bank_params/1e6
+    plots(root,df,summary)
+    if baseline: compare(root,baseline,summary,df)
+
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument('--filedir'); p.add_argument('--outdir',default='./output_dyn'); p.add_argument('--resultdir',required=True)
+    p.add_argument('--mode',choices=['dense','mask','static','dynamic'],default='dense'); p.add_argument('--ratio',type=float,default=.125); p.add_argument('--ratio2',type=float,default=.25)
+    p.add_argument('--threshold-low',type=float); p.add_argument('--threshold-high',type=float); p.add_argument('--scope',choices=['encoder','decoder','both'],default='both')
+    p.add_argument('--energy_source',choices=['none','energibridge'],default='none'); p.add_argument('--eb_path'); p.add_argument('--eb_interval',type=int,default=200); p.add_argument('--eb_wrap_j',type=float,default=0)
+    p.add_argument('--max_rates',type=int,default=7); p.add_argument('--threads',type=int,default=2); p.add_argument('--repeats',type=int,default=3); p.add_argument('--res',type=int,default=1024); p.add_argument('--rho',type=float,default=1); p.add_argument('--scaling_factor',type=float,default=1)
+    p.add_argument("--idle-seconds",type=float,default=None)
+    p.add_argument("--warmup",type=int,choices=[0,1],default=0)
+    p.add_argument("--mem-period",type=float,default=.1)
+    p.add_argument("--profiling",choices=["simultaneous","light"],default="simultaneous")
+    p.add_argument('--resume',action='store_true')
+    p.add_argument('--retry-invalid-energy',action='store_true')
+    p.add_argument('--plots-only',action='store_true')
+    p.add_argument('--baseline-dir',help='Dense experiment directory for before/after comparison')
+    a=p.parse_args()
+    root=Path(a.resultdir)
+    if a.plots_only:
+        df=load_repetitions(root)
+        config_path=root/'config.json'
+        expected=json.loads(config_path.read_text()).get('repeats',a.repeats) if config_path.exists() else a.repeats
+        finalize(root,df.to_dict('records'),expected,a.baseline_dir); return
+    if not a.filedir: p.error('--filedir required')
+    if a.retry_invalid_energy and not a.resume: p.error('--retry-invalid-energy requires --resume')
+    if a.idle_seconds is None: a.idle_seconds=5.0
+    if a.idle_seconds<=0 or a.mem_period<=0: p.error("Invalid monitoring interval")
+    torch.set_num_threads(a.threads); torch.manual_seed(0)
+    if not 1 <= a.max_rates <= 7 or a.repeats < 1 or a.threads < 1: p.error("Invalid rates, repeats or threads")
+    if not 0 <= a.ratio < 1 or not 0 <= a.ratio2 < 1: p.error("Invalid pruning ratio")
+    if a.mode == "dynamic" and a.ratio2 <= a.ratio: p.error("ratio2 must exceed ratio")
+    started=time.perf_counter()
+    log(f"DynSparse-PCC | {a.mode} | CPU threads={a.threads} | rates={a.max_rates} | repeats={a.repeats} | energy={a.energy_source}")
+    if a.mode=='dynamic' and (a.threshold_low is None or a.threshold_high is None or a.threshold_low>=a.threshold_high): p.error('Supply frozen calibrated thresholds')
+    if a.energy_source=='energibridge' and not a.eb_path: p.error('Need --eb_path')
+    root=Path(a.resultdir); root.mkdir(parents=True,exist_ok=True); output=Path(a.outdir); output.mkdir(parents=True,exist_ok=True)
+    config=dict({k:v for k,v in vars(a).items() if k not in ('resume','retry_invalid_energy','plots_only','baseline_dir')},torch=torch.__version__,platform=platform.platform(),input_sha256=hashlib.sha256(Path(a.filedir).read_bytes()).hexdigest())
+    rows=[]
+    raw=root/'raw.csv'
+    if a.resume:
+        old=json.loads((root/'config.json').read_text())
+        differences=[k for k,v in config.items() if old.get(k)!=v]
+        if differences: p.error('Resume configuration mismatch: '+', '.join(differences))
+        if raw.exists() or (root/'repetitions.csv').exists() or (root/'diagnostics.csv').exists():
+            df=load_repetitions(root)
+            if df.duplicated(['rate','repeat']).any(): p.error('Duplicate cycle IDs')
+            rows=df.to_dict('records')
+    else:
+        if raw.exists() or (root/'repetitions.csv').exists() or (root/'diagnostics.csv').exists() or (root/'config.json').exists(): p.error('Existing experiment: use --resume or a new resultdir')
+        config['checkpoint_sha256']={str(i):hashlib.sha256(Path(f'./ckpts/r{i}_{v}bpp.pth').read_bytes()).hexdigest() for i,v in enumerate(['0.025','0.05','0.10','0.15','0.25','0.3','0.4'][:a.max_rates],1)}
+        (root/'config.json').write_text(json.dumps(config,indent=2))
+    run_id=uuid.uuid4().hex[:10]
+    def complete(r,rep):
+        for row in rows:
+            if row['rate']==r and row['repeat']==rep:
+                return not a.retry_invalid_energy or all(str(row.get(k)).lower()=='true' for k in ('enc_valid','dec_valid'))
+        return False
+    log("Loading input point cloud...")
+    x=load_sparse_tensor(a.filedir,device); xi=scale_sparse_tensor(x,factor=a.scaling_factor) if a.scaling_factor!=1 else x
+    rates=['0.025','0.05','0.10','0.15','0.25','0.3','0.4']
+    for r,rate in enumerate(rates[:a.max_rates],1):
+        if all(complete(r,rep) for rep in range(a.repeats)): continue
+        rate_start=time.perf_counter()
+        log(f'\n[RATE {r}/{a.max_rates}] nominal checkpoint {rate} bpp: loading model...')
+        ckpt=f'./ckpts/r{r}_{rate}bpp.pth'; state=torch.load(ckpt,map_location='cpu')['model']
+        profiles={}; stats={}; ratios=[0.] if a.mode=='dense' else ([0.,a.ratio,a.ratio2] if a.mode=='dynamic' else [a.ratio])
+        for ratio in ratios:
+            m=PCCModel().cpu(); m.load_state_dict(state); m.eval(); original,_=counts(m)
+            info=dict(eligible_channels=0,selected_removed_channels=0,physical_removed_channels=0,masked_channels=0) if a.mode=="dense" else prune(m,ratio,'mask' if a.mode=='mask' else 'physical',a.scope)
+            n,nz=counts(m); stats[ratio]=dict(info,params=n,params_nonzero=nz,original_params=original,physical_param_sparsity=1-n/original,weight_sparsity=1-nz/n)
+            profiles[ratio]=m
+        prefix=str(output/f'r{r}'); coders={v:Coder(model=m,filename=prefix) for v,m in profiles.items()}
+        def choose():
+            if a.mode!='dynamic': return ratios[0]
+            s=geometry_score(xi); return a.ratio2 if s<a.threshold_low else a.ratio if s<a.threshold_high else 0.
+        selected=choose(); coder=coders[selected]; model=profiles[selected]
+        def enc():
+            ratio=choose(); result=coders[ratio].encode(xi)
+            if a.mode=='dynamic': Path(prefix+'_profile.bin').write_bytes(bytes([ratios.index(ratio)]))
+            return result
+        def dec():
+            c=coders[ratios[Path(prefix+'_profile.bin').read_bytes()[0]]] if a.mode=='dynamic' else coder
+            return c.decode(rho=a.rho)
+        log(f"  Selected pruning ratio: {selected:.4f}")
+        with torch.no_grad():
+            if a.warmup: enc(); dec()
+            for rep in range(a.repeats):
+                if complete(r,rep): continue
+                log(f"  Rate {r}, repetition {rep+1}/{a.repeats}")
+                mon=None; mac=None; restores=[]; phases={}; phase_calls={}
+                def wrap(obj,name,label):
+                    old=getattr(obj,name)
+                    def f(*args,**kw):
+                        t=time.perf_counter_ns()
+                        try: return old(*args,**kw)
+                        finally:
+                            phases[label]=phases.get(label,0.)+(time.perf_counter_ns()-t)/1e9
+                            phase_calls[label]=phase_calls.get(label,0)+1
+                    setattr(obj,name,f); restores.append((obj,name,old))
+                idle_window=None; idle_elapsed=NAN; mem=None
+                try:
+                    if a.profiling=='simultaneous':
+                        mac=MacCounter(model)
+                        for owner,attr,name,label in [(model,'encoder','forward','neural_enc'),(model,'decoder','forward','neural_dec'),(coder,'feature_coder','encode','features_enc'),(coder,'feature_coder','decode','features_dec'),(coder,'coordinate_coder','encode','coords_enc'),(coder,'coordinate_coder','decode','coords_dec')]:
+                            obj=getattr(owner,attr,None)
+                            if callable(getattr(obj,name,None)): wrap(obj,name,label)
+                    if a.energy_source=='energibridge':
+                        mon=start_monitor(a,root,f'r{r}_rep{rep}_{run_id}')
+                        _,idle_window,idle_elapsed=once(lambda:time.sleep(a.idle_seconds))
+                    # Keep the original MAC hook records, but defer map extraction.
+                    # RSS includes any retained coordinate maps and instrumentation.
+                    from contextlib import nullcontext
+                    log('    Encoding...')
+                    with (MemProbe(period=a.mem_period) if mac else nullcontext()) as mem:
+                        enc_result,ew,et=once(enc)
+                        del enc_result
+                        er=mac.records if mac else []; 
+                        if mac: mac.reset()
+                        out,dw,dt=once(dec)
+                        dr=mac.records if mac else []
+                    log(f'    Enc={et:.3f}s | Dec={dt:.3f}s')
+                    # Wait for the trailing energy sample before stopping acquisition.
+                    if mon: mon.wait_until(dw[1])
+                    e=energy(mon,ew,et); d=energy(mon,dw,dt)
+                    idle=energy(mon,idle_window,idle_elapsed) if idle_window else {'power_W':NAN}
+                finally:
+                    if mon: mon.stop()
+                    if mac:
+                        for h in mac.handles: h.remove()
+                    for obj,name,old in restores: setattr(obj,name,old)
+                me=md=NAN
+                if mac:
+                    mac.records=er; me=mac.compute(); mac.records=dr; md=mac.compute()
+                    er.clear(); dr.clear()
+                row=dict(rate=r,repeat=rep,mode=a.mode,ratio=selected,**stats[selected],profile_bank_params=sum(v['params'] for v in stats.values()),idle_power_W=idle['power_W'],offset_unc_s=mon.offset_unc if mon else NAN,profiling=a.profiling)
+                for phase,values in [('enc',e),('dec',d)]: row.update({phase+'_'+k:v for k,v in values.items()})
+                row.update(idle_valid=idle.get('valid',False),idle_samples=idle.get('samples',0),idle_reason=idle.get('reason','disabled'))
+                row.update(energy_codec_J=e['energy_J']+d['energy_J'],latency_codec_s=et+dt)
+                row['incremental_energy_J']=row['energy_codec_J']-idle['power_W']*(et+dt)
+                if a.scaling_factor!=1: out=scale_sparse_tensor(out,factor=1/a.scaling_factor)
+                ply=prefix+'_dec.ply'; write_ply_ascii_geo(ply,out.C.detach().cpu().numpy()[:,1:])
+                quality=pc_error(a.filedir,ply,res=a.res,normal=True,show=False).iloc[0].to_dict()
+                suffixes=['_C.bin','_F.bin','_H.bin','_num_points.bin']+(['_profile.bin'] if a.mode=='dynamic' else [])
+                bits={s:os.path.getsize(prefix+s)*8 for s in suffixes}
+                row.update(quality); row.update(bits=sum(bits.values()),bpp=sum(bits.values())/len(x),input_points=len(x),output_points=len(out),sparse_conv_macs_enc=me,sparse_conv_macs_dec=md,mem_peak_MiB=mem.peak_total_mb if mem else NAN,geometry_score=geometry_score(xi))
+                row.update({'bits'+k:v for k,v in bits.items()})
+                for label in ['neural_enc','neural_dec','features_enc','features_dec','coords_enc','coords_dec']:
+                    row[label+'_s']=phases.get(label,NAN); row[label+'_calls']=phase_calls.get(label,0)
+                row['energy_trace']=mon.csv if mon else ''
+                row['run_id']=run_id
+                previous=[v for v in rows if v['rate']==r and v['repeat']==rep]
+                if previous:
+                    archive=root/f'replaced_{run_id}_r{r}_rep{rep}.csv'
+                    atomic_csv(pd.DataFrame(previous),archive)
+                    if not (e['valid'] and d['valid']):
+                        atomic_csv(pd.DataFrame([row]),root/f'failed_{run_id}_r{r}_rep{rep}.csv')
+                        log('    Retry invalid; original row retained')
+                        continue
+                rows=[v for v in rows if not (v['rate']==r and v['repeat']==rep)]+[row]
+                aggregate(root,rows,a.repeats)
+                log(f"    BPP={row['bpp']:.6f} | energy valid: {e['valid']}/{d['valid']} | raw.csv saved")
+                del out
+        log(f"[RATE {r}] complete in {time.perf_counter()-rate_start:.1f}s")
+    finalize(root,rows,a.repeats,a.baseline_dir)
+    log(f'Completed: {root} | elapsed={time.perf_counter()-started:.1f}s')
+
+if __name__=='__main__': main()
