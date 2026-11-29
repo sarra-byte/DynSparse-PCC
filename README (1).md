@@ -1,4 +1,23 @@
 # DynSparse-PCC V1 — prototype non validé sur matériel
+
+## Parametres :
+
+python test.py \
+  --filedir '/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/Dataset/testdata/8iVFB/longdress_vox10_1300.ply' \
+  --outdir ./output/dense/dense/longdress_vox10_1300 \
+  --resultdir ./results/dense/longdress_vox10_1300 \
+  --scaling_factor 1.0 \
+  --rho 1.0 \
+  --res 1024 \
+  --mode dense \
+  --max_rates 7 \
+  --repeats 3 \
+  --threads 2 \
+  --energy_source energibridge \
+  --eb_path '/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/EnergieBridge/energibridge.exe' \
+  --eb_interval 500
+  
+
 Copier les trois fichiers Python dans la racine du clone officiel, après sauvegarde de test.py. Garder le reste du dépôt intact. Utiliser votre environnement CPU existant et installer psutil si nécessaire. Lancer depuis la racine, avec des chemins sans espaces (coder.py upstream utilise des commandes shell non protégées).
 
 Exemple : export OMP_NUM_THREADS=2; export MKL_NUM_THREADS=2; export OPENBLAS_NUM_THREADS=2
