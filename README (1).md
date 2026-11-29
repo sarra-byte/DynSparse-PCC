@@ -1,4 +1,4 @@
-# DynSparse-PCC V1 — prototype non validé sur matériel
+# DynSparse-PCC
 
 ## Parametres :
 
