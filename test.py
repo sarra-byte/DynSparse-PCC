@@ -1,7 +1,8 @@
 """Exploratory reproducible CPU benchmark. Run from PCGCv2 root."""
 from instrumentation import *
 from dyn_pruning import prune, geometry_score
-import argparse, json, platform, hashlib, uuid
+import argparse, json, platform, hashlib, uuid, fcntl
+from safe_runs import archive_run
 from datetime import datetime
 from pathlib import Path
 
@@ -107,12 +108,30 @@ VARIABLE = ['enc_energy_J','dec_energy_J','energy_codec_J','enc_power_W','dec_po
     'enc_seconds','dec_seconds','latency_codec_s','mem_peak_MiB','neural_enc_s','neural_dec_s','features_enc_s','features_dec_s','coords_enc_s','coords_dec_s','energy_J_per_million_points']
 
 
+def normalize_mse(df):
+    df=df.copy()
+    for target in ('mseF (p2point)','mseF (p2plane)'):
+        matches=[c for c in df.columns if ' '.join(c.split())==target]
+        if not matches: continue
+        values=pd.to_numeric(df[matches[0]],errors='coerce')
+        for c in matches[1:]:
+            other=pd.to_numeric(df[c],errors='coerce')
+            both=values.notna() & other.notna()
+            if not np.allclose(values[both],other[both],rtol=1e-10,atol=1e-12):
+                raise ValueError('Conflicting MSE columns: '+target)
+            values=values.combine_first(other)
+        df=df.drop(columns=matches); df[target]=values
+    return df
+
+
 def aggregate(root, rows, expected):
     df = pd.DataFrame(rows).sort_values(['rate','repeat'])
     if df.empty: raise RuntimeError('No completed cycles')
     # Save the complete record first: resume never depends on aggregate tables.
     atomic_csv(df, root/'diagnostics.csv')
-    df = df.copy()
+    df = normalize_mse(df)
+    for c in ('mseF (p2point)','mseF (p2plane)'):
+        if c not in df or df[c].isna().any(): log(f"[Quality] Missing measured {c}; inspect pc_error output")
     for phase in ('enc','dec','idle'):
         valid = df[phase+'_valid'].astype(str).str.lower().eq('true')
         cols = [phase+'_power_W'] + ([phase+'_energy_J'] if phase != 'idle' else [])
@@ -160,7 +179,7 @@ def compare(root, baseline, current, current_df):
     # Checkpoint identity is verified when hashes are available on both sides.
     bh=bc.get('checkpoint_sha256'); ch=cc.get('checkpoint_sha256')
     if bh and ch and any(bh.get(str(r))!=ch.get(str(r)) or not bh.get(str(r)) for r in current.index): raise ValueError('Checkpoint mismatch')
-    bd=load_repetitions(baseline)
+    bd=normalize_mse(load_repetitions(baseline))
     for phase in ('enc','dec','idle'):
         valid=bd[phase+'_valid'].astype(str).str.lower().eq('true')
         for col in [phase+'_power_W']+([phase+'_energy_J'] if phase!='idle' else []): bd.loc[~valid,col]=np.nan
@@ -188,55 +207,76 @@ def compare(root, baseline, current, current_df):
 
 def finalize(root, rows, expected, baseline=None):
     df,summary,numeric=aggregate(root,rows,expected)
-    summary=summary.copy()
-    summary['macs_enc_G']=summary.sparse_conv_macs_enc/1e9
-    summary['macs_dec_G']=summary.sparse_conv_macs_dec/1e9
-    summary['params_M']=summary.params/1e6
-    summary['bank_M']=summary.profile_bank_params/1e6
-    plots(root,df,summary)
-    if baseline: compare(root,baseline,summary,df)
+    # Discover a Dense baseline for this exact input unless explicitly supplied.
+    cfg=json.loads((root/'config.json').read_text())
+    if cfg['mode']!='dense' and not baseline:
+        candidate=Path('results')/(Path(cfg['filedir']).stem+'-dense')/'dense'
+        if not (candidate/'config.json').is_file(): candidate=Path('results/dense')/Path(cfg['filedir']).stem
+        if (candidate/'config.json').exists(): baseline=candidate
+    if baseline and cfg['mode']!='dense':
+        try: compare(root,baseline,summary,df)
+        except (ValueError,FileNotFoundError) as exc: log(f'[Comparison] {exc}')
+    from plot_results import generate_global
+    try:
+        generate_global(root, 'results', baseline)
+    except Exception as exc:
+        log(f'[Global curves] CSVs saved; plotting failed: {exc}')
 
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('--filedir'); p.add_argument('--outdir',default='./output_dyn'); p.add_argument('--resultdir',required=True)
-    p.add_argument('--mode',choices=['dense','mask','static','dynamic'],default='dense'); p.add_argument('--ratio',type=float,default=.125); p.add_argument('--ratio2',type=float,default=.25)
-    p.add_argument('--threshold-low',type=float); p.add_argument('--threshold-high',type=float); p.add_argument('--scope',choices=['encoder','decoder','both'],default='both')
+    p.add_argument('--filedir'); p.add_argument('--outdir',default='./output_dyn'); p.add_argument('--resultdir')
+    p.add_argument('--mode',choices=['dense','mask','physic'],default='dense'); p.add_argument('--ratio',type=float,default=.125)
     p.add_argument('--energy_source',choices=['none','energibridge'],default='none'); p.add_argument('--eb_path'); p.add_argument('--eb_interval',type=int,default=200); p.add_argument('--eb_wrap_j',type=float,default=0)
     p.add_argument('--max_rates',type=int,default=7); p.add_argument('--threads',type=int,default=2); p.add_argument('--repeats',type=int,default=3); p.add_argument('--res',type=int,default=1024); p.add_argument('--rho',type=float,default=1); p.add_argument('--scaling_factor',type=float,default=1)
-    p.add_argument("--idle-seconds",type=float,default=None)
     p.add_argument("--warmup",type=int,choices=[0,1],default=0)
     p.add_argument("--mem-period",type=float,default=.1)
     p.add_argument("--profiling",choices=["simultaneous","light"],default="simultaneous")
-    p.add_argument('--resume',action='store_true')
+    g=p.add_mutually_exclusive_group()
+    g.add_argument('--resume',action='store_true')
+    g.add_argument('--overwrite',action='store_true',help='Archive existing run and start fresh')
     p.add_argument('--retry-invalid-energy',action='store_true')
     p.add_argument('--plots-only',action='store_true')
     p.add_argument('--baseline-dir',help='Dense experiment directory for before/after comparison')
     a=p.parse_args()
+    if not a.resultdir:
+        if not a.filedir: p.error('--filedir or --resultdir required')
+        tag='dense' if a.mode=='dense' else f'{100*a.ratio:g}pct'
+        a.resultdir=str(Path('results')/(Path(a.filedir).stem+'-'+tag)/a.mode)
     root=Path(a.resultdir)
     if a.plots_only:
+        if a.overwrite: p.error('--overwrite cannot be combined with --plots-only')
         df=load_repetitions(root)
         config_path=root/'config.json'
         expected=json.loads(config_path.read_text()).get('repeats',a.repeats) if config_path.exists() else a.repeats
         finalize(root,df.to_dict('records'),expected,a.baseline_dir); return
-    if not a.filedir: p.error('--filedir required')
+    if not a.filedir or not Path(a.filedir).is_file(): p.error('Existing --filedir required')
+    if a.overwrite and a.plots_only: p.error('--overwrite cannot be combined with --plots-only')
     if a.retry_invalid_energy and not a.resume: p.error('--retry-invalid-energy requires --resume')
-    if a.idle_seconds is None: a.idle_seconds=5.0
+    # Historical Dense and physical 50% protocol: fixed idle acquisition.
+    a.idle_seconds=5.0
     if a.idle_seconds<=0 or a.mem_period<=0: p.error("Invalid monitoring interval")
     torch.set_num_threads(a.threads); torch.manual_seed(0)
     if not 1 <= a.max_rates <= 7 or a.repeats < 1 or a.threads < 1: p.error("Invalid rates, repeats or threads")
-    if not 0 <= a.ratio < 1 or not 0 <= a.ratio2 < 1: p.error("Invalid pruning ratio")
-    if a.mode == "dynamic" and a.ratio2 <= a.ratio: p.error("ratio2 must exceed ratio")
+    if not 0 <= a.ratio < 1: p.error("Invalid pruning ratio")
     started=time.perf_counter()
     log(f"DynSparse-PCC | {a.mode} | CPU threads={a.threads} | rates={a.max_rates} | repeats={a.repeats} | energy={a.energy_source}")
-    if a.mode=='dynamic' and (a.threshold_low is None or a.threshold_high is None or a.threshold_low>=a.threshold_high): p.error('Supply frozen calibrated thresholds')
-    if a.energy_source=='energibridge' and not a.eb_path: p.error('Need --eb_path')
-    root=Path(a.resultdir); root.mkdir(parents=True,exist_ok=True); output=Path(a.outdir); output.mkdir(parents=True,exist_ok=True)
-    config=dict({k:v for k,v in vars(a).items() if k not in ('resume','retry_invalid_energy','plots_only','baseline_dir')},torch=torch.__version__,platform=platform.platform(),input_sha256=hashlib.sha256(Path(a.filedir).read_bytes()).hexdigest())
+    if a.energy_source=='energibridge' and (not a.eb_path or not Path(a.eb_path).is_file()): p.error('Need an existing --eb_path')
+    if a.eb_interval <= 0: p.error('Invalid EB interval')
+    root=Path(a.resultdir); output=Path(a.outdir)
+    lock=open('.dynsparse_measurement.lock','a')
+    try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError: p.error('Another benchmark is running in this repository')
+    config=dict({k:v for k,v in vars(a).items() if k not in ('resume','overwrite','retry_invalid_energy','plots_only','baseline_dir')},torch=torch.__version__,platform=platform.platform(),input_sha256=hashlib.sha256(Path(a.filedir).read_bytes()).hexdigest())
+    config['checkpoint_sha256']={str(i):hashlib.sha256(Path(f'./ckpts/r{i}_{v}bpp.pth').read_bytes()).hexdigest() for i,v in enumerate(['0.025','0.05','0.10','0.15','0.25','0.3','0.4'][:a.max_rates],1)}
+    if a.overwrite: archive_run(root,output)
+    root.mkdir(parents=True,exist_ok=True); output.mkdir(parents=True,exist_ok=True)
     rows=[]
     raw=root/'raw.csv'
     if a.resume:
+        if not (root/'config.json').is_file(): p.error('Resume requires existing config.json')
         old=json.loads((root/'config.json').read_text())
+        if old.get('allocation','uniform')!='uniform' or old.get('scope','both')!='both': p.error('Cannot resume an incompatible pruning experiment')
         differences=[k for k,v in config.items() if old.get(k)!=v]
         if differences: p.error('Resume configuration mismatch: '+', '.join(differences))
         if raw.exists() or (root/'repetitions.csv').exists() or (root/'diagnostics.csv').exists():
@@ -245,7 +285,6 @@ def main():
             rows=df.to_dict('records')
     else:
         if raw.exists() or (root/'repetitions.csv').exists() or (root/'diagnostics.csv').exists() or (root/'config.json').exists(): p.error('Existing experiment: use --resume or a new resultdir')
-        config['checkpoint_sha256']={str(i):hashlib.sha256(Path(f'./ckpts/r{i}_{v}bpp.pth').read_bytes()).hexdigest() for i,v in enumerate(['0.025','0.05','0.10','0.15','0.25','0.3','0.4'][:a.max_rates],1)}
         (root/'config.json').write_text(json.dumps(config,indent=2))
     run_id=uuid.uuid4().hex[:10]
     def complete(r,rep):
@@ -261,24 +300,17 @@ def main():
         rate_start=time.perf_counter()
         log(f'\n[RATE {r}/{a.max_rates}] nominal checkpoint {rate} bpp: loading model...')
         ckpt=f'./ckpts/r{r}_{rate}bpp.pth'; state=torch.load(ckpt,map_location='cpu')['model']
-        profiles={}; stats={}; ratios=[0.] if a.mode=='dense' else ([0.,a.ratio,a.ratio2] if a.mode=='dynamic' else [a.ratio])
+        profiles={}; stats={}; ratios=[0.] if a.mode=='dense' else [a.ratio]
         for ratio in ratios:
             m=PCCModel().cpu(); m.load_state_dict(state); m.eval(); original,_=counts(m)
-            info=dict(eligible_channels=0,selected_removed_channels=0,physical_removed_channels=0,masked_channels=0) if a.mode=="dense" else prune(m,ratio,'mask' if a.mode=='mask' else 'physical',a.scope)
+            info=dict(eligible_channels=0,selected_removed_channels=0,physical_removed_channels=0,masked_channels=0) if a.mode=="dense" else prune(m,ratio,'mask' if a.mode=='mask' else 'physical')
             n,nz=counts(m); stats[ratio]=dict(info,params=n,params_nonzero=nz,original_params=original,physical_param_sparsity=1-n/original,weight_sparsity=1-nz/n)
             profiles[ratio]=m
         prefix=str(output/f'r{r}'); coders={v:Coder(model=m,filename=prefix) for v,m in profiles.items()}
-        def choose():
-            if a.mode!='dynamic': return ratios[0]
-            s=geometry_score(xi); return a.ratio2 if s<a.threshold_low else a.ratio if s<a.threshold_high else 0.
-        selected=choose(); coder=coders[selected]; model=profiles[selected]
-        def enc():
-            ratio=choose(); result=coders[ratio].encode(xi)
-            if a.mode=='dynamic': Path(prefix+'_profile.bin').write_bytes(bytes([ratios.index(ratio)]))
-            return result
-        def dec():
-            c=coders[ratios[Path(prefix+'_profile.bin').read_bytes()[0]]] if a.mode=='dynamic' else coder
-            return c.decode(rho=a.rho)
+        # Static profile: identical throughout all repetitions of this checkpoint.
+        selected=ratios[0]; coder=coders[selected]; model=profiles[selected]
+        def enc(): return coder.encode(xi)
+        def dec(): return coder.decode(rho=a.rho)
         log(f"  Selected pruning ratio: {selected:.4f}")
         with torch.no_grad():
             if a.warmup: enc(); dec()
@@ -338,8 +370,9 @@ def main():
                 if a.scaling_factor!=1: out=scale_sparse_tensor(out,factor=1/a.scaling_factor)
                 ply=prefix+'_dec.ply'; write_ply_ascii_geo(ply,out.C.detach().cpu().numpy()[:,1:])
                 quality=pc_error(a.filedir,ply,res=a.res,normal=True,show=False).iloc[0].to_dict()
-                suffixes=['_C.bin','_F.bin','_H.bin','_num_points.bin']+(['_profile.bin'] if a.mode=='dynamic' else [])
+                suffixes=['_C.bin','_F.bin','_H.bin','_num_points.bin']
                 bits={s:os.path.getsize(prefix+s)*8 for s in suffixes}
+                # Preserve pc_error values; normalize whitespace during aggregation.
                 row.update(quality); row.update(bits=sum(bits.values()),bpp=sum(bits.values())/len(x),input_points=len(x),output_points=len(out),sparse_conv_macs_enc=me,sparse_conv_macs_dec=md,mem_peak_MiB=mem.peak_total_mb if mem else NAN,geometry_score=geometry_score(xi))
                 row.update({'bits'+k:v for k,v in bits.items()})
                 for label in ['neural_enc','neural_dec','features_enc','features_dec','coords_enc','coords_dec']:

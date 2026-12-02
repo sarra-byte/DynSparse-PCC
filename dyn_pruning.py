@@ -20,12 +20,11 @@ def narrow(m, ins, outs, k):
 
 
 @torch.no_grad()
-def prune(model, ratio, mode, scope='both'):
+def prune(model, ratio, mode):
     if not 0 <= ratio < 1: raise ValueError('ratio must be in [0,1)')
     total=removed=0
     for name, block in list(model.named_modules()):
         if not isinstance(block,InceptionResNet): continue
-        if scope!='both' and not name.startswith(scope+'.'): continue
         names=['conv0_0','conv0_1','conv1_0','conv1_1','conv1_2']
         layers={n:getattr(block,n) for n in names}
         ins={n:torch.arange(m.in_channels) for n,m in layers.items()}
