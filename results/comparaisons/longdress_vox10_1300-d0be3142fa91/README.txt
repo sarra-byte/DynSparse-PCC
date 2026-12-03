@@ -1,9 +1,9 @@
-/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/PCGCv2-official/results/mask/longdress_vox10_1300-0625: incompatible baseline; gain curves omitted for this run
-/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/PCGCv2-official/results/mask/longdress_vox10_1300-125: incompatible baseline; gain curves omitted for this run
-/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/PCGCv2-official/results/mask/longdress_vox10_1300-25: incompatible baseline; gain curves omitted for this run
-/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/PCGCv2-official/results/physique/longdress_vox10_1300-0625: incompatible baseline; gain curves omitted for this run
-/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/PCGCv2-official/results/physique/longdress_vox10_1300-125: incompatible baseline; gain curves omitted for this run
-/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/PCGCv2-official/results/physique/longdress_vox10_1300-25: incompatible baseline; gain curves omitted for this run
+/mnt/data/final_audit/results/longdress_vox10_1300-6.25pct/mask: incompatible baseline; gain curves omitted for this run
+/mnt/data/final_audit/results/longdress_vox10_1300-12.5pct/mask: incompatible baseline; gain curves omitted for this run
+/mnt/data/final_audit/results/longdress_vox10_1300-25pct/mask: incompatible baseline; gain curves omitted for this run
+/mnt/data/final_audit/results/longdress_vox10_1300-6.25pct/physic: incompatible baseline; gain curves omitted for this run
+/mnt/data/final_audit/results/longdress_vox10_1300-12.5pct/physic: incompatible baseline; gain curves omitted for this run
+/mnt/data/final_audit/results/longdress_vox10_1300-25pct/physic: incompatible baseline; gain curves omitted for this run
 Median per rate; error bars: sample standard deviation. Gains at matched checkpoint, not equal quality.
 
 Discovery report:

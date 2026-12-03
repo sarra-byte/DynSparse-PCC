@@ -211,7 +211,6 @@ def finalize(root, rows, expected, baseline=None):
     cfg=json.loads((root/'config.json').read_text())
     if cfg['mode']!='dense' and not baseline:
         candidate=Path('results')/(Path(cfg['filedir']).stem+'-dense')/'dense'
-        if not (candidate/'config.json').is_file(): candidate=Path('results/dense')/Path(cfg['filedir']).stem
         if (candidate/'config.json').exists(): baseline=candidate
     if baseline and cfg['mode']!='dense':
         try: compare(root,baseline,summary,df)

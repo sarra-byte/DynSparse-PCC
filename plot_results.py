@@ -8,6 +8,7 @@ import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+RATE_COLORS={0.0625:'#0072B2',0.125:'#009E73',0.25:'#E69F00',0.5:'#CC79A7'}
 D1='mseF,PSNR (p2point)'; D2='mseF,PSNR (p2plane)'
 ITEMS=[('energie_codec','energy_codec_J','Energy (J)'),('latence_codec','latency_codec_s','Latency (s)'),('RD_D1',D1,'D1 PSNR (dB)'),('RD_D2',D2,'D2 PSNR (dB)'),('energie_encodeur','enc_energy_J','Encoder energy (J)'),('energie_decodeur','dec_energy_J','Decoder energy (J)'),('latence_encodeur','enc_seconds','Encoder latency (s)'),('latence_decodeur','dec_seconds','Decoder latency (s)'),('puissance_codec','power_codec_W','Average power (W)'),('MACs_codec','sparse_conv_macs_codec','Sparse convolution MACs (G)'),('MACs_encodeur','sparse_conv_macs_enc','Encoder MACs (G)'),('MACs_decodeur','sparse_conv_macs_dec','Decoder MACs (G)'),('memoire','mem_peak_MiB','Peak RSS (MiB)'),('parametres','params','Parameters (thousands)'),('parametres_non_nuls','params_nonzero','Nonzero parameters (thousands)'),('debit','bpp','Bitrate (bits/point)'),('energie_normalisee','energy_J_per_million_points','Energy (J / million input points)'),('gain_energie','energy_codec_J','Energy reduction vs Dense (%)'),('gain_latence','latency_codec_s','Latency reduction vs Dense (%)'),('gain_MACs','sparse_conv_macs_codec','MAC reduction vs Dense (%)'),('energie_avec_ecart_type','energy_codec_J','Energy (J)'),('latence_avec_ecart_type','latency_codec_s','Latency (s)'),('energie_qualite_D1','energy_codec_J','Energy (J)'),('energie_qualite_D2','energy_codec_J','Energy (J)'),('MSE_D1','mseF (p2point)','D1 MSE'),('MSE_D2','mseF (p2plane)','D2 MSE')]
 KEYS=['input_sha256','res','rho','scaling_factor','threads','energy_source','eb_interval','eb_wrap_j','idle_seconds','warmup','mem_period','profiling','torch','platform','repeats']
@@ -47,7 +48,7 @@ def generate(roots,out):
     for label,d,c,root in groups:
         if base and not compatible(c): notes.append(f'{root}: incompatible baseline; gain curves omitted for this run')
     if not base: notes.append('Exactly one Dense reference required for gain curves.')
-    pd.concat([d.assign(experiment=label,source=str(root)) for label,d,c,root in groups],ignore_index=True).to_csv(out/'donnees_combinees.csv',index=False)
+    pd.concat([d.assign(experiment=label,source=str(root.relative_to(Path.cwd())) if Path.cwd() in root.parents else str(root)) for label,d,c,root in groups],ignore_index=True).to_csv(out/'donnees_combinees.csv',index=False)
     for i,(name,y,yl) in enumerate(ITEMS,1):
         gain=18<=i<=20; x='bpp' if i in (3,4,25,26) else D1 if i==23 else D2 if i==24 else 'rate'; scale=1e-9 if 'MACs' in name and not gain else .001 if 'parametres' in name else 1
         fig,ax=plt.subplots(figsize=(8,5)); plotted=False
@@ -58,7 +59,9 @@ def generate(roots,out):
                 if not compatible(c): continue
                 ref=d.rate.map(base[1].set_index('rate')[y]); yy=100*(1-d[y]/ref.where(ref>0))
             if not np.isfinite(yy).any(): continue
-            style=dict(marker=['o','s','^','D','v','P','X'][idx%7],label=label+(' *' if base and not compatible(c) else ''),linestyle='--' if c['mode']=='mask' else '-',color=plt.get_cmap('tab20')(idx%20))
+            color = '#222222' if c['mode']=='dense' else RATE_COLORS.get(round(float(c['ratio']),8), '#777777')
+            mask = c['mode']=='mask'
+            style=dict(marker='o' if mask else 's' if c['mode']!='dense' else 'D', label=label+(' *' if base and not compatible(c) else ''), linestyle='--' if mask else '-', color=color, markerfacecolor='none' if mask else color, markersize=8 if mask else 4, linewidth=1.4 if mask else 2.5, zorder=5 if mask else 3)
             if i in (21,22) and y+'_std' in d: ax.errorbar(d[x],yy,yerr=d[y+'_std']*scale,capsize=3,**style)
             else: ax.plot(d[x],yy,**style)
             plotted=True
@@ -77,17 +80,13 @@ def generate_global(current, results_root='results', baseline=None):
     """Discover completed runs by exact input SHA256, never by folder name alone."""
     current=Path(current).resolve(); results_root=Path(results_root).resolve()
     if not (current/'config.json').is_file():
-        if current.name=='dense' and current.parent.name.endswith('-dense'):
-            legacy=results_root/'dense'/current.parent.name[:-6]
-            if (legacy/'config.json').is_file(): current=legacy
-        if not (current/'config.json').is_file():
-            raise FileNotFoundError('Missing config.json: '+str(current)+'; use an existing experiment directory')
+        raise FileNotFoundError('Missing config.json: '+str(current))
     cfg=json.loads((current/'config.json').read_text())
     sha=cfg.get('input_sha256')
     if not sha: raise ValueError('Missing input SHA256')
     stem=Path(cfg['filedir']).stem
     candidates={current}
-    candidates.update(p.parent.resolve() for p in results_root.rglob('config.json'))
+    candidates.update(p.parent.resolve() for p in results_root.glob('*/*/config.json'))
     if baseline: candidates.add(Path(baseline).resolve())
     accepted=[]; notes=[]
     for root in sorted(candidates):
@@ -112,8 +111,8 @@ def generate_global(current, results_root='results', baseline=None):
     for r,c in accepted:
         tag='dense' if c['mode']=='dense' else f"{100*c['ratio']:g}pct"
         dest=results_root/(stem+'-'+tag)/('physic' if c['mode']=='static' else c['mode'])
-        if r!=dest and any(rr==dest for rr,cc in accepted):
-            notes.append(f'{r}: historical copy represented by {dest}'); continue
+        if r!=dest and r!=Path(baseline or current).resolve():
+            notes.append(f'{r}: noncanonical path excluded'); continue
         canonical.append((r,c))
     accepted=canonical
     dense=[r for r,c in accepted if c['mode']=='dense']
