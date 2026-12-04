@@ -1,0 +1,22 @@
+{
+  "baseline": "/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/PCGCv2-official/results/phil_vox9_frame0139-dense/dense",
+  "aggregation": "median of valid repetitions, independent runs",
+  "checkpoint_hashes_verified": true,
+  "matched_config_keys": [
+    "input_sha256",
+    "res",
+    "rho",
+    "scaling_factor",
+    "threads",
+    "energy_source",
+    "eb_interval",
+    "eb_wrap_j",
+    "idle_seconds",
+    "warmup",
+    "mem_period",
+    "profiling",
+    "torch",
+    "platform",
+    "repeats"
+  ]
+}
