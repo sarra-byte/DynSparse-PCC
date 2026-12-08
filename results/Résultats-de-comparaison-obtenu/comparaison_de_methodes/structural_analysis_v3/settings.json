@@ -1,0 +1,20 @@
+{
+  "root": "/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/PCGCv2-official",
+  "dataset": "/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/PCGCv2-official/Dataset/testdata",
+  "scenes": [
+    "david_vox9_frame0000",
+    "longdress_vox10_1300",
+    "loot_vox10_1200",
+    "phil_vox9_frame0139",
+    "redandblack_vox10_1550",
+    "sarah_vox9_frame0023"
+  ],
+  "out": "/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/PCGCv2-official/results/structural_analysis_v3",
+  "samples": 20000,
+  "k": 32,
+  "radius": 0.01,
+  "seed": 42,
+  "check_only": false,
+  "normalization": "original bounding box minimum and maximum side; common transform for all reconstructions",
+  "ply_policy": "saved reconstruction per rate, not replicate average"
+}

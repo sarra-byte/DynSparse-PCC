@@ -38,7 +38,7 @@ def generate(roots,out):
     dense=[g for g in groups if g[2]['mode']=='dense']; base=dense[0] if len(dense)==1 else None
     def compatible(c):
         if not base: return False
-        b=base[2]; return all(k in b and k in c and b[k]==c[k] for k in KEYS) and bool(b.get('checkpoint_sha256')) and b.get('checkpoint_sha256')==c.get('checkpoint_sha256')
+        b=base[2]; return all(k in b and k in c and b[k]==c[k] for k in KEYS) and b.get('energy_protocol_revision','legacy')==c.get('energy_protocol_revision','legacy') and bool(b.get('checkpoint_sha256')) and b.get('checkpoint_sha256')==c.get('checkpoint_sha256')
     if base and any(g[2].get('input_sha256')!=base[2].get('input_sha256') for g in groups):
         raise ValueError('Different input clouds: comparison refused')
     # Distinguish repeated experiments rather than silently choosing or pooling them.

@@ -1,7 +1,7 @@
 """Exploratory reproducible CPU benchmark. Run from PCGCv2 root."""
 from instrumentation import *
 from dyn_pruning import prune, geometry_score
-import argparse, json, platform, hashlib, uuid, fcntl
+import argparse, json, platform, hashlib, uuid, fcntl, tempfile, math
 from safe_runs import archive_run
 from datetime import datetime
 from pathlib import Path
@@ -78,6 +78,41 @@ def start_monitor(a, root, name):
     raise RuntimeError('EnergiBridge startup failed; resume later with --resume')
 
 
+# Recovery measurements are separate from the original latency/quality pass.
+# A continuous batch includes loop and file I/O overhead; never label it single-pass.
+def recover_energy(a, root, name, fn, original):
+    original = dict(original, energy_protocol='single', energy_runs=1,
+                    energy_window_s=original['seconds'], recovery_trace='')
+    if original['valid'] or a.energy_source != 'energibridge':
+        return original
+    target = 20 * a.eb_interval / 1000.0
+    for attempt in range(3):
+        mon = None
+        try:
+            mon = start_monitor(a, root, name + f'_recovery{attempt+1}')
+            # At least target seconds of actual work; no sleep inside window.
+            wall0 = time.time(); begin = time.perf_counter(); k = 0
+            while k < 1 or time.perf_counter()-begin < target:
+                result = fn(); del result; k += 1
+                if not mon.is_alive(): break
+                if k >= 1000: break
+            elapsed = time.perf_counter()-begin; wall1 = time.time()
+            w = mon.window(wall0, wall1)
+            record = dict(attempt=attempt+1, runs=k, elapsed=elapsed,
+                          trace=mon.csv, **w)
+            atomic_csv(pd.DataFrame([record]), root/(name+f'_recovery{attempt+1}.csv'))
+            if w['ok']:
+                return dict(original, energy_J=w['E']/k, power_W=w['E']/elapsed,
+                            samples=w['n'], valid=True, reason='', sample_dt=w['dt'],
+                            energy_protocol='batch' if k>1 else 'separate_single',
+                            energy_runs=k, energy_window_s=elapsed, recovery_trace=mon.csv)
+        except Exception as exc:
+            log(f'[EB] recovery {attempt+1}/3: {exc}')
+        finally:
+            if mon: mon.stop()
+    return original
+
+
 def load_repetitions(root):
     detail = root/'diagnostics.csv'
     if not detail.exists(): detail = root/'repetitions.csv'
@@ -137,7 +172,7 @@ def aggregate(root, rows, expected):
         cols = [phase+'_power_W'] + ([phase+'_energy_J'] if phase != 'idle' else [])
         df.loc[~valid, cols] = np.nan
     df['energy_codec_J'] = df.enc_energy_J + df.dec_energy_J
-    df['power_codec_W'] = df.energy_codec_J / df.latency_codec_s.where(df.latency_codec_s>0)
+    df['power_codec_W'] = df.energy_codec_J / df.get('energy_effective_seconds',df.latency_codec_s).where(lambda x:x>0)
     df['energy_J_per_million_points'] = df.energy_codec_J * 1e6 / df.input_points.where(df.input_points>0)
     df['sparse_conv_macs_codec'] = df.sparse_conv_macs_enc + df.sparse_conv_macs_dec
     df['bpp_coords'] = df['bits_C.bin'] / df.input_points.where(df.input_points>0)
@@ -174,6 +209,7 @@ def compare(root, baseline, current, current_df):
     bc=json.loads((baseline/'config.json').read_text()); cc=json.loads((root/'config.json').read_text())
     keys=['input_sha256','res','rho','scaling_factor','threads','energy_source','eb_interval','eb_wrap_j','idle_seconds','warmup','mem_period','profiling','torch','platform','repeats']
     differences=[k for k in keys if k not in bc or k not in cc or bc[k]!=cc[k]]
+    if bc.get('energy_protocol_revision','legacy')!=cc.get('energy_protocol_revision','legacy'): differences.append('energy_protocol_revision')
     if bc.get('mode')!='dense' or differences: raise ValueError('Incompatible dense baseline: '+', '.join(differences))
     if cc.get('mode')=='dense': raise ValueError('Comparison target must be pruned')
     # Checkpoint identity is verified when hashes are available on both sides.
@@ -184,7 +220,7 @@ def compare(root, baseline, current, current_df):
         valid=bd[phase+'_valid'].astype(str).str.lower().eq('true')
         for col in [phase+'_power_W']+([phase+'_energy_J'] if phase!='idle' else []): bd.loc[~valid,col]=np.nan
     bd['energy_codec_J']=bd.enc_energy_J+bd.dec_energy_J
-    bd['power_codec_W']=bd.energy_codec_J/bd.latency_codec_s.where(bd.latency_codec_s>0)
+    bd['power_codec_W']=bd.energy_codec_J/bd.get('energy_effective_seconds',bd.latency_codec_s).where(lambda x:x>0)
     bd['energy_J_per_million_points']=bd.energy_codec_J*1e6/bd.input_points.where(bd.input_points>0)
     bd['sparse_conv_macs_codec']=bd.sparse_conv_macs_enc+bd.sparse_conv_macs_dec
     bg=bd.groupby('rate'); cg=current_df.groupby('rate')
@@ -215,7 +251,10 @@ def finalize(root, rows, expected, baseline=None):
     if baseline and cfg['mode']!='dense':
         try: compare(root,baseline,summary,df)
         except (ValueError,FileNotFoundError) as exc: log(f'[Comparison] {exc}')
-    from plot_results import generate_global
+    if cfg.get('method')=='global_l1':
+        from plot_global_l1 import generate_global
+    else:
+        from plot_results import generate_global
     try:
         generate_global(root, 'results', baseline)
     except Exception as exc:
@@ -237,11 +276,16 @@ def main():
     p.add_argument('--retry-invalid-energy',action='store_true')
     p.add_argument('--plots-only',action='store_true')
     p.add_argument('--baseline-dir',help='Dense experiment directory for before/after comparison')
+    p.add_argument('--method',choices=['interface','global_l1'],default='interface')
     a=p.parse_args()
+    global_l1=a.method=='global_l1' and a.mode!='dense'
+    folder='global_l1_'+a.mode if global_l1 else a.mode
+    if global_l1 and a.outdir=='./output_dyn' and a.filedir:
+        a.outdir=str(Path('output')/(Path(a.filedir).stem+f'-{100*a.ratio:g}pct')/folder)
     if not a.resultdir:
         if not a.filedir: p.error('--filedir or --resultdir required')
         tag='dense' if a.mode=='dense' else f'{100*a.ratio:g}pct'
-        a.resultdir=str(Path('results')/(Path(a.filedir).stem+'-'+tag)/a.mode)
+        a.resultdir=str(Path('results')/(Path(a.filedir).stem+'-'+tag)/folder)
     root=Path(a.resultdir)
     if a.plots_only:
         if a.overwrite: p.error('--overwrite cannot be combined with --plots-only')
@@ -249,6 +293,8 @@ def main():
         config_path=root/'config.json'
         expected=json.loads(config_path.read_text()).get('repeats',a.repeats) if config_path.exists() else a.repeats
         finalize(root,df.to_dict('records'),expected,a.baseline_dir); return
+    if global_l1 and (Path(a.resultdir).name!=folder or Path(a.outdir).name!=folder): p.error('Global L1 requires separate '+folder+' directories')
+    if not global_l1 and any(Path(v).name.startswith('global_l1_') for v in (a.resultdir,a.outdir)): p.error('Global L1 directory requires --method global_l1')
     if not a.filedir or not Path(a.filedir).is_file(): p.error('Existing --filedir required')
     if a.overwrite and a.plots_only: p.error('--overwrite cannot be combined with --plots-only')
     if a.retry_invalid_energy and not a.resume: p.error('--retry-invalid-energy requires --resume')
@@ -261,13 +307,24 @@ def main():
     started=time.perf_counter()
     log(f"DynSparse-PCC | {a.mode} | CPU threads={a.threads} | rates={a.max_rates} | repeats={a.repeats} | energy={a.energy_source}")
     if a.energy_source=='energibridge' and (not a.eb_path or not Path(a.eb_path).is_file()): p.error('Need an existing --eb_path')
-    if a.eb_interval <= 0: p.error('Invalid EB interval')
+    if a.energy_source=='energibridge' and a.eb_interval < 200: p.error('EB interval must be >= 200 ms')
     root=Path(a.resultdir); output=Path(a.outdir)
     lock=open('.dynsparse_measurement.lock','a')
     try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     except BlockingIOError: p.error('Another benchmark is running in this repository')
     config=dict({k:v for k,v in vars(a).items() if k not in ('resume','overwrite','retry_invalid_energy','plots_only','baseline_dir')},torch=torch.__version__,platform=platform.platform(),input_sha256=hashlib.sha256(Path(a.filedir).read_bytes()).hexdigest())
+    config['energy_protocol_revision']='adaptive_recovery_v1'
+    if not global_l1: config.pop('method',None)
+    else: config['global_l1_revision']='1'
     config['checkpoint_sha256']={str(i):hashlib.sha256(Path(f'./ckpts/r{i}_{v}bpp.pth').read_bytes()).hexdigest() for i,v in enumerate(['0.025','0.05','0.10','0.15','0.25','0.3','0.4'][:a.max_rates],1)}
+    if a.mode=='physic': config['physical_memory_revision']='1'
+    if global_l1:
+        from plot_global_l1 import validate_reference
+        fixed=Path(a.baseline_dir) if a.baseline_dir else Path('results')/(Path(a.filedir).stem+'-dense')/'dense'
+        validate_reference(fixed,config, allow_legacy_energy=True)
+        for path,base in ((root,'results'),(output,'output')):
+            canonical=Path(base)/(Path(a.filedir).stem+f'-{100*a.ratio:g}pct')/folder
+            if path.resolve()!=canonical.absolute(): p.error('Unsafe Global L1 path: '+str(path))
     if a.overwrite: archive_run(root,output)
     root.mkdir(parents=True,exist_ok=True); output.mkdir(parents=True,exist_ok=True)
     rows=[]
@@ -302,9 +359,13 @@ def main():
         profiles={}; stats={}; ratios=[0.] if a.mode=='dense' else [a.ratio]
         for ratio in ratios:
             m=PCCModel().cpu(); m.load_state_dict(state); m.eval(); original,_=counts(m)
-            info=dict(eligible_channels=0,selected_removed_channels=0,physical_removed_channels=0,masked_channels=0) if a.mode=="dense" else prune(m,ratio,'mask' if a.mode=='mask' else 'physical')
+            if global_l1:
+                from global_l1_pruning import prune_global_l1
+                info=prune_global_l1(m,ratio,'mask' if a.mode=='mask' else 'physical')
+            else: info=dict(eligible_channels=0,selected_removed_channels=0,physical_removed_channels=0,masked_channels=0) if a.mode=="dense" else prune(m,ratio,'mask' if a.mode=='mask' else 'physical')
             n,nz=counts(m); stats[ratio]=dict(info,params=n,params_nonzero=nz,original_params=original,physical_param_sparsity=1-n/original,weight_sparsity=1-nz/n)
             profiles[ratio]=m
+        if a.mode=='physic': del state
         prefix=str(output/f'r{r}'); coders={v:Coder(model=m,filename=prefix) for v,m in profiles.items()}
         # Static profile: identical throughout all repetitions of this checkpoint.
         selected=ratios[0]; coder=coders[selected]; model=profiles[selected]
@@ -334,8 +395,11 @@ def main():
                             obj=getattr(owner,attr,None)
                             if callable(getattr(obj,name,None)): wrap(obj,name,label)
                     if a.energy_source=='energibridge':
-                        mon=start_monitor(a,root,f'r{r}_rep{rep}_{run_id}')
-                        _,idle_window,idle_elapsed=once(lambda:time.sleep(a.idle_seconds))
+                        try:
+                            mon=start_monitor(a,root,f'r{r}_rep{rep}_{run_id}')
+                            _,idle_window,idle_elapsed=once(lambda:time.sleep(a.idle_seconds))
+                        except RuntimeError as exc:
+                            log(f'[EB] {exc}; original codec pass continues')
                     # Keep the original MAC hook records, but defer map extraction.
                     # RSS includes any retained coordinate maps and instrumentation.
                     from contextlib import nullcontext
@@ -378,6 +442,24 @@ def main():
                     row[label+'_s']=phases.get(label,NAN); row[label+'_calls']=phase_calls.get(label,0)
                 row['energy_trace']=mon.csv if mon else ''
                 row['run_id']=run_id
+                # Preserve original acquisition evidence even when recovery succeeds.
+                for phase, values in [('enc',e),('dec',d)]:
+                    row.update({phase+'_original_'+k:v for k,v in values.items()})
+                # Quality, bits, MACs and latency above belong only to the original pass.
+                if a.energy_source=='energibridge' and not (e['valid'] and d['valid']):
+                    with tempfile.TemporaryDirectory(prefix='energy_', dir=str(output)) as tmp:
+                        recovery_coder=Coder(model=model,filename=str(Path(tmp)/'enc'))
+                        e=recover_energy(a,root,f'r{r}_rep{rep}_{run_id}_enc',lambda:recovery_coder.encode(xi),e)
+                        d=recover_energy(a,root,f'r{r}_rep{rep}_{run_id}_dec',dec,d)
+                        del recovery_coder
+                else:
+                    e=recover_energy(a,root,'unused',enc,e)
+                    d=recover_energy(a,root,'unused',dec,d)
+                for phase,values in [('enc',e),('dec',d)]:
+                    row.update({phase+'_'+k:v for k,v in values.items()})
+                row['energy_codec_J']=e['energy_J']+d['energy_J']
+                row['incremental_energy_J']=NAN  # idle from another window is not a batch correction
+                row['energy_effective_seconds']=e['energy_window_s']/e['energy_runs']+d['energy_window_s']/d['energy_runs']
                 previous=[v for v in rows if v['rate']==r and v['repeat']==rep]
                 if previous:
                     archive=root/f'replaced_{run_id}_r{r}_rep{rep}.csv'
@@ -385,11 +467,25 @@ def main():
                     if not (e['valid'] and d['valid']):
                         atomic_csv(pd.DataFrame([row]),root/f'failed_{run_id}_r{r}_rep{rep}.csv')
                         log('    Retry invalid; original row retained')
+                        if a.mode=='physic': del out
                         continue
                 rows=[v for v in rows if not (v['rate']==r and v['repeat']==rep)]+[row]
                 aggregate(root,rows,a.repeats)
                 log(f"    BPP={row['bpp']:.6f} | energy valid: {e['valid']}/{d['valid']} | raw.csv saved")
                 del out
+                if a.mode=='physic':
+                    # Hooks have been removed and MACs computed; release references.
+                    restores.clear()
+                    if mac: mac.handles.clear()
+                    mac=None
+                    obj=owner=old=None
+        if a.mode=='physic':
+            # No previous rate model or coder should survive into the next load.
+            restores.clear()
+            if mac: mac.handles.clear()
+            mac=None
+            obj=owner=old=None
+            del coder, model, m, profiles, coders
         log(f"[RATE {r}] complete in {time.perf_counter()-rate_start:.1f}s")
     finalize(root,rows,a.repeats,a.baseline_dir)
     log(f'Completed: {root} | elapsed={time.perf_counter()-started:.1f}s')

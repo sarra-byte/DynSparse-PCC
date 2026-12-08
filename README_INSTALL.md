@@ -1,5 +1,0 @@
-# DynSparse-PCC — mise à jour graphique et chemins
-Sauvegarder le dossier results actuel hors de results, puis le remplacer par celui de results_corriges.zip. Copier test.py et plot_results.py à la racine PCGCv2. Les autres modules restent inchangés. Ne pas relancer les expériences pour tracer les courbes.
-Les configurations historiques conservent leur mode static et leurs chemins d'acquisition dans config.json; les dossiers actifs utilisent physic. Ne pas reprendre ces anciennes acquisitions avec --resume sous un nouveau chemin. Les gains restent limités aux protocoles compatibles. Les anciens CSV dérivés et figures sont dans archives_graphiques.zip, séparément.
-Pour régénérer les comparaisons, exécuter les commandes de Courbes_uniquement.txt. Aucun codec n'est lancé. Ne pas utiliser test.py --plots-only pour cette migration car il réagrège les CSV.
-Les scripts proviennent de DynSparse_PCC_physic_corrige.zip; comparer avec la version locale avant remplacement. Syntaxe et génération graphique testées, pas d'exécution du codec.

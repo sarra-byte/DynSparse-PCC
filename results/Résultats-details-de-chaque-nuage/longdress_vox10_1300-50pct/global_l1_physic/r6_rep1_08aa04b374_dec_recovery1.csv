@@ -1,0 +1,2 @@
+attempt,runs,elapsed,trace,E,n,dt,ok,why
+1,1,150.78205635095946,/mnt/d/SDA-s1/SDA-s3/s3-2026/TDM-Avance/projet/DynSparse-PCC/PCGCv2-official/results/longdress_vox10_1300-50pct/global_l1_physic/r6_rep1_08aa04b374_dec_recovery1_a1_energibridge.csv,,0,0.500999927520752,False,"fenetre [3.6, 169.1] s hors echantillons [0, 67.7] s"

@@ -398,9 +398,16 @@ class EnergiBridgeMonitor(object):
         col = col or self.COL
         out = dict(E=NAN, n=0, dt=NAN, ok=False, why='')
 
+        if not np.isfinite(t0) or not np.isfinite(t1) or t1 <= t0:
+            out['why'] = 'invalid window'
+            return out
         self.wait_until(t1)
 
-        s = self._series(col)
+        try:
+            s = self._series(col)
+        except (OSError, ValueError, KeyError) as exc:
+            out['why'] = 'unreadable energy trace: ' + str(exc)
+            return out
 
         if s is None:
             out['why'] = 'moins de 3 echantillons'
@@ -416,8 +423,8 @@ class EnergiBridgeMonitor(object):
             )
             return out
 
-        i0 = int(np.searchsorted(t, t0, side='right'))
-        i1 = int(np.searchsorted(t, t1, side='left'))
+        i0 = max(1, min(len(t)-1, int(np.searchsorted(t, t0, side='right'))))
+        i1 = max(1, min(len(t)-1, int(np.searchsorted(t, t1, side='left'))))
 
         gap0 = t[i0] - t[i0 - 1]
         gap1 = t[i1] - t[i1 - 1]
@@ -431,13 +438,20 @@ class EnergiBridgeMonitor(object):
             )
             return out
 
-        if not np.isfinite(self.offset_unc) or self.offset_unc > self.interval_ms/1000 or out['n'] < 10:
-            out['why'] = 'clock uncertainty invalid or fewer than 10 samples'
+        if not np.isfinite(self.offset_unc) or self.offset_unc > self.interval_ms/1000:
+            out['why'] = 'invalid clock uncertainty'
+            return out
+        if out['n'] < 10:
+            out['why'] = 'insufficient energy samples'
             return out
 
         out['E'] = float(
             np.interp(t1, t, c) - np.interp(t0, t, c)
         )
+        if not np.isfinite(out['E']) or out['E'] <= 0:
+            out['E'] = NAN
+            out['why'] = 'invalid energy delta'
+            return out
         out['ok'] = True
 
         return out

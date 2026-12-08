@@ -1,0 +1,1009 @@
+method,ratio,rate,feature,target,n_scenes,spearman_rho
+Global L1,0.0625,1,density_count_mean,loss_d1,6,
+Global L1,0.0625,1,density_count_mean,loss_d2,6,
+Global L1,0.0625,1,surface_variation_mean,loss_d1,6,
+Global L1,0.0625,1,surface_variation_mean,loss_d2,6,
+Global L1,0.0625,1,planarity_mean,loss_d1,6,
+Global L1,0.0625,1,planarity_mean,loss_d2,6,
+Global L1,0.0625,1,roughness_mean,loss_d1,6,
+Global L1,0.0625,1,roughness_mean,loss_d2,6,
+Global L1,0.0625,1,linearity_mean,loss_d1,6,
+Global L1,0.0625,1,linearity_mean,loss_d2,6,
+Global L1,0.0625,1,points,loss_d1,6,
+Global L1,0.0625,1,points,loss_d2,6,
+Global L1,0.0625,1,occupancy_32,loss_d1,6,
+Global L1,0.0625,1,occupancy_32,loss_d2,6,
+Global L1,0.0625,1,occupancy_64,loss_d1,6,
+Global L1,0.0625,1,occupancy_64,loss_d2,6,
+Global L1,0.0625,1,occupancy_128,loss_d1,6,
+Global L1,0.0625,1,occupancy_128,loss_d2,6,
+Global L1,0.0625,2,density_count_mean,loss_d1,6,
+Global L1,0.0625,2,density_count_mean,loss_d2,6,
+Global L1,0.0625,2,surface_variation_mean,loss_d1,6,
+Global L1,0.0625,2,surface_variation_mean,loss_d2,6,
+Global L1,0.0625,2,planarity_mean,loss_d1,6,
+Global L1,0.0625,2,planarity_mean,loss_d2,6,
+Global L1,0.0625,2,roughness_mean,loss_d1,6,
+Global L1,0.0625,2,roughness_mean,loss_d2,6,
+Global L1,0.0625,2,linearity_mean,loss_d1,6,
+Global L1,0.0625,2,linearity_mean,loss_d2,6,
+Global L1,0.0625,2,points,loss_d1,6,
+Global L1,0.0625,2,points,loss_d2,6,
+Global L1,0.0625,2,occupancy_32,loss_d1,6,
+Global L1,0.0625,2,occupancy_32,loss_d2,6,
+Global L1,0.0625,2,occupancy_64,loss_d1,6,
+Global L1,0.0625,2,occupancy_64,loss_d2,6,
+Global L1,0.0625,2,occupancy_128,loss_d1,6,
+Global L1,0.0625,2,occupancy_128,loss_d2,6,
+Global L1,0.0625,3,density_count_mean,loss_d1,6,
+Global L1,0.0625,3,density_count_mean,loss_d2,6,
+Global L1,0.0625,3,surface_variation_mean,loss_d1,6,
+Global L1,0.0625,3,surface_variation_mean,loss_d2,6,
+Global L1,0.0625,3,planarity_mean,loss_d1,6,
+Global L1,0.0625,3,planarity_mean,loss_d2,6,
+Global L1,0.0625,3,roughness_mean,loss_d1,6,
+Global L1,0.0625,3,roughness_mean,loss_d2,6,
+Global L1,0.0625,3,linearity_mean,loss_d1,6,
+Global L1,0.0625,3,linearity_mean,loss_d2,6,
+Global L1,0.0625,3,points,loss_d1,6,
+Global L1,0.0625,3,points,loss_d2,6,
+Global L1,0.0625,3,occupancy_32,loss_d1,6,
+Global L1,0.0625,3,occupancy_32,loss_d2,6,
+Global L1,0.0625,3,occupancy_64,loss_d1,6,
+Global L1,0.0625,3,occupancy_64,loss_d2,6,
+Global L1,0.0625,3,occupancy_128,loss_d1,6,
+Global L1,0.0625,3,occupancy_128,loss_d2,6,
+Global L1,0.0625,4,density_count_mean,loss_d1,6,
+Global L1,0.0625,4,density_count_mean,loss_d2,6,
+Global L1,0.0625,4,surface_variation_mean,loss_d1,6,
+Global L1,0.0625,4,surface_variation_mean,loss_d2,6,
+Global L1,0.0625,4,planarity_mean,loss_d1,6,
+Global L1,0.0625,4,planarity_mean,loss_d2,6,
+Global L1,0.0625,4,roughness_mean,loss_d1,6,
+Global L1,0.0625,4,roughness_mean,loss_d2,6,
+Global L1,0.0625,4,linearity_mean,loss_d1,6,
+Global L1,0.0625,4,linearity_mean,loss_d2,6,
+Global L1,0.0625,4,points,loss_d1,6,
+Global L1,0.0625,4,points,loss_d2,6,
+Global L1,0.0625,4,occupancy_32,loss_d1,6,
+Global L1,0.0625,4,occupancy_32,loss_d2,6,
+Global L1,0.0625,4,occupancy_64,loss_d1,6,
+Global L1,0.0625,4,occupancy_64,loss_d2,6,
+Global L1,0.0625,4,occupancy_128,loss_d1,6,
+Global L1,0.0625,4,occupancy_128,loss_d2,6,
+Global L1,0.0625,5,density_count_mean,loss_d1,6,
+Global L1,0.0625,5,density_count_mean,loss_d2,6,
+Global L1,0.0625,5,surface_variation_mean,loss_d1,6,
+Global L1,0.0625,5,surface_variation_mean,loss_d2,6,
+Global L1,0.0625,5,planarity_mean,loss_d1,6,
+Global L1,0.0625,5,planarity_mean,loss_d2,6,
+Global L1,0.0625,5,roughness_mean,loss_d1,6,
+Global L1,0.0625,5,roughness_mean,loss_d2,6,
+Global L1,0.0625,5,linearity_mean,loss_d1,6,
+Global L1,0.0625,5,linearity_mean,loss_d2,6,
+Global L1,0.0625,5,points,loss_d1,6,
+Global L1,0.0625,5,points,loss_d2,6,
+Global L1,0.0625,5,occupancy_32,loss_d1,6,
+Global L1,0.0625,5,occupancy_32,loss_d2,6,
+Global L1,0.0625,5,occupancy_64,loss_d1,6,
+Global L1,0.0625,5,occupancy_64,loss_d2,6,
+Global L1,0.0625,5,occupancy_128,loss_d1,6,
+Global L1,0.0625,5,occupancy_128,loss_d2,6,
+Global L1,0.0625,6,density_count_mean,loss_d1,6,
+Global L1,0.0625,6,density_count_mean,loss_d2,6,
+Global L1,0.0625,6,surface_variation_mean,loss_d1,6,
+Global L1,0.0625,6,surface_variation_mean,loss_d2,6,
+Global L1,0.0625,6,planarity_mean,loss_d1,6,
+Global L1,0.0625,6,planarity_mean,loss_d2,6,
+Global L1,0.0625,6,roughness_mean,loss_d1,6,
+Global L1,0.0625,6,roughness_mean,loss_d2,6,
+Global L1,0.0625,6,linearity_mean,loss_d1,6,
+Global L1,0.0625,6,linearity_mean,loss_d2,6,
+Global L1,0.0625,6,points,loss_d1,6,
+Global L1,0.0625,6,points,loss_d2,6,
+Global L1,0.0625,6,occupancy_32,loss_d1,6,
+Global L1,0.0625,6,occupancy_32,loss_d2,6,
+Global L1,0.0625,6,occupancy_64,loss_d1,6,
+Global L1,0.0625,6,occupancy_64,loss_d2,6,
+Global L1,0.0625,6,occupancy_128,loss_d1,6,
+Global L1,0.0625,6,occupancy_128,loss_d2,6,
+Global L1,0.0625,7,density_count_mean,loss_d1,6,
+Global L1,0.0625,7,density_count_mean,loss_d2,6,
+Global L1,0.0625,7,surface_variation_mean,loss_d1,6,
+Global L1,0.0625,7,surface_variation_mean,loss_d2,6,
+Global L1,0.0625,7,planarity_mean,loss_d1,6,
+Global L1,0.0625,7,planarity_mean,loss_d2,6,
+Global L1,0.0625,7,roughness_mean,loss_d1,6,
+Global L1,0.0625,7,roughness_mean,loss_d2,6,
+Global L1,0.0625,7,linearity_mean,loss_d1,6,
+Global L1,0.0625,7,linearity_mean,loss_d2,6,
+Global L1,0.0625,7,points,loss_d1,6,
+Global L1,0.0625,7,points,loss_d2,6,
+Global L1,0.0625,7,occupancy_32,loss_d1,6,
+Global L1,0.0625,7,occupancy_32,loss_d2,6,
+Global L1,0.0625,7,occupancy_64,loss_d1,6,
+Global L1,0.0625,7,occupancy_64,loss_d2,6,
+Global L1,0.0625,7,occupancy_128,loss_d1,6,
+Global L1,0.0625,7,occupancy_128,loss_d2,6,
+Global L1,0.125,1,density_count_mean,loss_d1,6,
+Global L1,0.125,1,density_count_mean,loss_d2,6,
+Global L1,0.125,1,surface_variation_mean,loss_d1,6,
+Global L1,0.125,1,surface_variation_mean,loss_d2,6,
+Global L1,0.125,1,planarity_mean,loss_d1,6,
+Global L1,0.125,1,planarity_mean,loss_d2,6,
+Global L1,0.125,1,roughness_mean,loss_d1,6,
+Global L1,0.125,1,roughness_mean,loss_d2,6,
+Global L1,0.125,1,linearity_mean,loss_d1,6,
+Global L1,0.125,1,linearity_mean,loss_d2,6,
+Global L1,0.125,1,points,loss_d1,6,
+Global L1,0.125,1,points,loss_d2,6,
+Global L1,0.125,1,occupancy_32,loss_d1,6,
+Global L1,0.125,1,occupancy_32,loss_d2,6,
+Global L1,0.125,1,occupancy_64,loss_d1,6,
+Global L1,0.125,1,occupancy_64,loss_d2,6,
+Global L1,0.125,1,occupancy_128,loss_d1,6,
+Global L1,0.125,1,occupancy_128,loss_d2,6,
+Global L1,0.125,2,density_count_mean,loss_d1,6,
+Global L1,0.125,2,density_count_mean,loss_d2,6,
+Global L1,0.125,2,surface_variation_mean,loss_d1,6,
+Global L1,0.125,2,surface_variation_mean,loss_d2,6,
+Global L1,0.125,2,planarity_mean,loss_d1,6,
+Global L1,0.125,2,planarity_mean,loss_d2,6,
+Global L1,0.125,2,roughness_mean,loss_d1,6,
+Global L1,0.125,2,roughness_mean,loss_d2,6,
+Global L1,0.125,2,linearity_mean,loss_d1,6,
+Global L1,0.125,2,linearity_mean,loss_d2,6,
+Global L1,0.125,2,points,loss_d1,6,
+Global L1,0.125,2,points,loss_d2,6,
+Global L1,0.125,2,occupancy_32,loss_d1,6,
+Global L1,0.125,2,occupancy_32,loss_d2,6,
+Global L1,0.125,2,occupancy_64,loss_d1,6,
+Global L1,0.125,2,occupancy_64,loss_d2,6,
+Global L1,0.125,2,occupancy_128,loss_d1,6,
+Global L1,0.125,2,occupancy_128,loss_d2,6,
+Global L1,0.125,3,density_count_mean,loss_d1,6,
+Global L1,0.125,3,density_count_mean,loss_d2,6,
+Global L1,0.125,3,surface_variation_mean,loss_d1,6,
+Global L1,0.125,3,surface_variation_mean,loss_d2,6,
+Global L1,0.125,3,planarity_mean,loss_d1,6,
+Global L1,0.125,3,planarity_mean,loss_d2,6,
+Global L1,0.125,3,roughness_mean,loss_d1,6,
+Global L1,0.125,3,roughness_mean,loss_d2,6,
+Global L1,0.125,3,linearity_mean,loss_d1,6,
+Global L1,0.125,3,linearity_mean,loss_d2,6,
+Global L1,0.125,3,points,loss_d1,6,
+Global L1,0.125,3,points,loss_d2,6,
+Global L1,0.125,3,occupancy_32,loss_d1,6,
+Global L1,0.125,3,occupancy_32,loss_d2,6,
+Global L1,0.125,3,occupancy_64,loss_d1,6,
+Global L1,0.125,3,occupancy_64,loss_d2,6,
+Global L1,0.125,3,occupancy_128,loss_d1,6,
+Global L1,0.125,3,occupancy_128,loss_d2,6,
+Global L1,0.125,4,density_count_mean,loss_d1,6,-0.3478626213914691
+Global L1,0.125,4,density_count_mean,loss_d2,6,-0.2571428571428572
+Global L1,0.125,4,surface_variation_mean,loss_d1,6,0.6667366910003157
+Global L1,0.125,4,surface_variation_mean,loss_d2,6,0.08571428571428573
+Global L1,0.125,4,planarity_mean,loss_d1,6,-0.8116794499134279
+Global L1,0.125,4,planarity_mean,loss_d2,6,-0.3142857142857143
+Global L1,0.125,4,roughness_mean,loss_d1,6,0.49280538030458115
+Global L1,0.125,4,roughness_mean,loss_d2,6,-0.14285714285714288
+Global L1,0.125,4,linearity_mean,loss_d1,6,0.8116794499134279
+Global L1,0.125,4,linearity_mean,loss_d2,6,0.3142857142857143
+Global L1,0.125,4,points,loss_d1,6,-0.3478626213914691
+Global L1,0.125,4,points,loss_d2,6,-0.2
+Global L1,0.125,4,occupancy_32,loss_d1,6,0.5217939320872036
+Global L1,0.125,4,occupancy_32,loss_d2,6,-0.028571428571428574
+Global L1,0.125,4,occupancy_64,loss_d1,6,0.5217939320872036
+Global L1,0.125,4,occupancy_64,loss_d2,6,-0.028571428571428574
+Global L1,0.125,4,occupancy_128,loss_d1,6,0.5217939320872036
+Global L1,0.125,4,occupancy_128,loss_d2,6,-0.028571428571428574
+Global L1,0.125,5,density_count_mean,loss_d1,6,
+Global L1,0.125,5,density_count_mean,loss_d2,6,
+Global L1,0.125,5,surface_variation_mean,loss_d1,6,
+Global L1,0.125,5,surface_variation_mean,loss_d2,6,
+Global L1,0.125,5,planarity_mean,loss_d1,6,
+Global L1,0.125,5,planarity_mean,loss_d2,6,
+Global L1,0.125,5,roughness_mean,loss_d1,6,
+Global L1,0.125,5,roughness_mean,loss_d2,6,
+Global L1,0.125,5,linearity_mean,loss_d1,6,
+Global L1,0.125,5,linearity_mean,loss_d2,6,
+Global L1,0.125,5,points,loss_d1,6,
+Global L1,0.125,5,points,loss_d2,6,
+Global L1,0.125,5,occupancy_32,loss_d1,6,
+Global L1,0.125,5,occupancy_32,loss_d2,6,
+Global L1,0.125,5,occupancy_64,loss_d1,6,
+Global L1,0.125,5,occupancy_64,loss_d2,6,
+Global L1,0.125,5,occupancy_128,loss_d1,6,
+Global L1,0.125,5,occupancy_128,loss_d2,6,
+Global L1,0.125,6,density_count_mean,loss_d1,6,
+Global L1,0.125,6,density_count_mean,loss_d2,6,
+Global L1,0.125,6,surface_variation_mean,loss_d1,6,
+Global L1,0.125,6,surface_variation_mean,loss_d2,6,
+Global L1,0.125,6,planarity_mean,loss_d1,6,
+Global L1,0.125,6,planarity_mean,loss_d2,6,
+Global L1,0.125,6,roughness_mean,loss_d1,6,
+Global L1,0.125,6,roughness_mean,loss_d2,6,
+Global L1,0.125,6,linearity_mean,loss_d1,6,
+Global L1,0.125,6,linearity_mean,loss_d2,6,
+Global L1,0.125,6,points,loss_d1,6,
+Global L1,0.125,6,points,loss_d2,6,
+Global L1,0.125,6,occupancy_32,loss_d1,6,
+Global L1,0.125,6,occupancy_32,loss_d2,6,
+Global L1,0.125,6,occupancy_64,loss_d1,6,
+Global L1,0.125,6,occupancy_64,loss_d2,6,
+Global L1,0.125,6,occupancy_128,loss_d1,6,
+Global L1,0.125,6,occupancy_128,loss_d2,6,
+Global L1,0.125,7,density_count_mean,loss_d1,6,0.23190841426097938
+Global L1,0.125,7,density_count_mean,loss_d2,6,0.08571428571428573
+Global L1,0.125,7,surface_variation_mean,loss_d1,6,-0.028988551782622423
+Global L1,0.125,7,surface_variation_mean,loss_d2,6,-0.2571428571428572
+Global L1,0.125,7,planarity_mean,loss_d1,6,0.11595420713048969
+Global L1,0.125,7,planarity_mean,loss_d2,6,0.14285714285714288
+Global L1,0.125,7,roughness_mean,loss_d1,6,0.028988551782622423
+Global L1,0.125,7,roughness_mean,loss_d2,6,-0.2
+Global L1,0.125,7,linearity_mean,loss_d1,6,-0.11595420713048969
+Global L1,0.125,7,linearity_mean,loss_d2,6,-0.14285714285714288
+Global L1,0.125,7,points,loss_d1,6,0.40583972495671394
+Global L1,0.125,7,points,loss_d2,6,0.3714285714285715
+Global L1,0.125,7,occupancy_32,loss_d1,6,0.40583972495671394
+Global L1,0.125,7,occupancy_32,loss_d2,6,0.2
+Global L1,0.125,7,occupancy_64,loss_d1,6,0.40583972495671394
+Global L1,0.125,7,occupancy_64,loss_d2,6,0.2
+Global L1,0.125,7,occupancy_128,loss_d1,6,0.40583972495671394
+Global L1,0.125,7,occupancy_128,loss_d2,6,0.2
+Global L1,0.25,1,density_count_mean,loss_d1,6,
+Global L1,0.25,1,density_count_mean,loss_d2,6,
+Global L1,0.25,1,surface_variation_mean,loss_d1,6,
+Global L1,0.25,1,surface_variation_mean,loss_d2,6,
+Global L1,0.25,1,planarity_mean,loss_d1,6,
+Global L1,0.25,1,planarity_mean,loss_d2,6,
+Global L1,0.25,1,roughness_mean,loss_d1,6,
+Global L1,0.25,1,roughness_mean,loss_d2,6,
+Global L1,0.25,1,linearity_mean,loss_d1,6,
+Global L1,0.25,1,linearity_mean,loss_d2,6,
+Global L1,0.25,1,points,loss_d1,6,
+Global L1,0.25,1,points,loss_d2,6,
+Global L1,0.25,1,occupancy_32,loss_d1,6,
+Global L1,0.25,1,occupancy_32,loss_d2,6,
+Global L1,0.25,1,occupancy_64,loss_d1,6,
+Global L1,0.25,1,occupancy_64,loss_d2,6,
+Global L1,0.25,1,occupancy_128,loss_d1,6,
+Global L1,0.25,1,occupancy_128,loss_d2,6,
+Global L1,0.25,2,density_count_mean,loss_d1,6,
+Global L1,0.25,2,density_count_mean,loss_d2,6,
+Global L1,0.25,2,surface_variation_mean,loss_d1,6,
+Global L1,0.25,2,surface_variation_mean,loss_d2,6,
+Global L1,0.25,2,planarity_mean,loss_d1,6,
+Global L1,0.25,2,planarity_mean,loss_d2,6,
+Global L1,0.25,2,roughness_mean,loss_d1,6,
+Global L1,0.25,2,roughness_mean,loss_d2,6,
+Global L1,0.25,2,linearity_mean,loss_d1,6,
+Global L1,0.25,2,linearity_mean,loss_d2,6,
+Global L1,0.25,2,points,loss_d1,6,
+Global L1,0.25,2,points,loss_d2,6,
+Global L1,0.25,2,occupancy_32,loss_d1,6,
+Global L1,0.25,2,occupancy_32,loss_d2,6,
+Global L1,0.25,2,occupancy_64,loss_d1,6,
+Global L1,0.25,2,occupancy_64,loss_d2,6,
+Global L1,0.25,2,occupancy_128,loss_d1,6,
+Global L1,0.25,2,occupancy_128,loss_d2,6,
+Global L1,0.25,3,density_count_mean,loss_d1,6,
+Global L1,0.25,3,density_count_mean,loss_d2,6,
+Global L1,0.25,3,surface_variation_mean,loss_d1,6,
+Global L1,0.25,3,surface_variation_mean,loss_d2,6,
+Global L1,0.25,3,planarity_mean,loss_d1,6,
+Global L1,0.25,3,planarity_mean,loss_d2,6,
+Global L1,0.25,3,roughness_mean,loss_d1,6,
+Global L1,0.25,3,roughness_mean,loss_d2,6,
+Global L1,0.25,3,linearity_mean,loss_d1,6,
+Global L1,0.25,3,linearity_mean,loss_d2,6,
+Global L1,0.25,3,points,loss_d1,6,
+Global L1,0.25,3,points,loss_d2,6,
+Global L1,0.25,3,occupancy_32,loss_d1,6,
+Global L1,0.25,3,occupancy_32,loss_d2,6,
+Global L1,0.25,3,occupancy_64,loss_d1,6,
+Global L1,0.25,3,occupancy_64,loss_d2,6,
+Global L1,0.25,3,occupancy_128,loss_d1,6,
+Global L1,0.25,3,occupancy_128,loss_d2,6,
+Global L1,0.25,4,density_count_mean,loss_d1,6,-0.3478626213914691
+Global L1,0.25,4,density_count_mean,loss_d2,6,-0.2571428571428572
+Global L1,0.25,4,surface_variation_mean,loss_d1,6,0.6667366910003157
+Global L1,0.25,4,surface_variation_mean,loss_d2,6,0.08571428571428573
+Global L1,0.25,4,planarity_mean,loss_d1,6,-0.8116794499134279
+Global L1,0.25,4,planarity_mean,loss_d2,6,-0.3142857142857143
+Global L1,0.25,4,roughness_mean,loss_d1,6,0.49280538030458115
+Global L1,0.25,4,roughness_mean,loss_d2,6,-0.14285714285714288
+Global L1,0.25,4,linearity_mean,loss_d1,6,0.8116794499134279
+Global L1,0.25,4,linearity_mean,loss_d2,6,0.3142857142857143
+Global L1,0.25,4,points,loss_d1,6,-0.3478626213914691
+Global L1,0.25,4,points,loss_d2,6,-0.2
+Global L1,0.25,4,occupancy_32,loss_d1,6,0.5217939320872036
+Global L1,0.25,4,occupancy_32,loss_d2,6,-0.028571428571428574
+Global L1,0.25,4,occupancy_64,loss_d1,6,0.5217939320872036
+Global L1,0.25,4,occupancy_64,loss_d2,6,-0.028571428571428574
+Global L1,0.25,4,occupancy_128,loss_d1,6,0.5217939320872036
+Global L1,0.25,4,occupancy_128,loss_d2,6,-0.028571428571428574
+Global L1,0.25,5,density_count_mean,loss_d1,6,
+Global L1,0.25,5,density_count_mean,loss_d2,6,
+Global L1,0.25,5,surface_variation_mean,loss_d1,6,
+Global L1,0.25,5,surface_variation_mean,loss_d2,6,
+Global L1,0.25,5,planarity_mean,loss_d1,6,
+Global L1,0.25,5,planarity_mean,loss_d2,6,
+Global L1,0.25,5,roughness_mean,loss_d1,6,
+Global L1,0.25,5,roughness_mean,loss_d2,6,
+Global L1,0.25,5,linearity_mean,loss_d1,6,
+Global L1,0.25,5,linearity_mean,loss_d2,6,
+Global L1,0.25,5,points,loss_d1,6,
+Global L1,0.25,5,points,loss_d2,6,
+Global L1,0.25,5,occupancy_32,loss_d1,6,
+Global L1,0.25,5,occupancy_32,loss_d2,6,
+Global L1,0.25,5,occupancy_64,loss_d1,6,
+Global L1,0.25,5,occupancy_64,loss_d2,6,
+Global L1,0.25,5,occupancy_128,loss_d1,6,
+Global L1,0.25,5,occupancy_128,loss_d2,6,
+Global L1,0.25,6,density_count_mean,loss_d1,6,
+Global L1,0.25,6,density_count_mean,loss_d2,6,
+Global L1,0.25,6,surface_variation_mean,loss_d1,6,
+Global L1,0.25,6,surface_variation_mean,loss_d2,6,
+Global L1,0.25,6,planarity_mean,loss_d1,6,
+Global L1,0.25,6,planarity_mean,loss_d2,6,
+Global L1,0.25,6,roughness_mean,loss_d1,6,
+Global L1,0.25,6,roughness_mean,loss_d2,6,
+Global L1,0.25,6,linearity_mean,loss_d1,6,
+Global L1,0.25,6,linearity_mean,loss_d2,6,
+Global L1,0.25,6,points,loss_d1,6,
+Global L1,0.25,6,points,loss_d2,6,
+Global L1,0.25,6,occupancy_32,loss_d1,6,
+Global L1,0.25,6,occupancy_32,loss_d2,6,
+Global L1,0.25,6,occupancy_64,loss_d1,6,
+Global L1,0.25,6,occupancy_64,loss_d2,6,
+Global L1,0.25,6,occupancy_128,loss_d1,6,
+Global L1,0.25,6,occupancy_128,loss_d2,6,
+Global L1,0.25,7,density_count_mean,loss_d1,6,0.23190841426097938
+Global L1,0.25,7,density_count_mean,loss_d2,6,0.08571428571428573
+Global L1,0.25,7,surface_variation_mean,loss_d1,6,-0.028988551782622423
+Global L1,0.25,7,surface_variation_mean,loss_d2,6,-0.2571428571428572
+Global L1,0.25,7,planarity_mean,loss_d1,6,0.11595420713048969
+Global L1,0.25,7,planarity_mean,loss_d2,6,0.14285714285714288
+Global L1,0.25,7,roughness_mean,loss_d1,6,0.028988551782622423
+Global L1,0.25,7,roughness_mean,loss_d2,6,-0.2
+Global L1,0.25,7,linearity_mean,loss_d1,6,-0.11595420713048969
+Global L1,0.25,7,linearity_mean,loss_d2,6,-0.14285714285714288
+Global L1,0.25,7,points,loss_d1,6,0.40583972495671394
+Global L1,0.25,7,points,loss_d2,6,0.3714285714285715
+Global L1,0.25,7,occupancy_32,loss_d1,6,0.40583972495671394
+Global L1,0.25,7,occupancy_32,loss_d2,6,0.2
+Global L1,0.25,7,occupancy_64,loss_d1,6,0.40583972495671394
+Global L1,0.25,7,occupancy_64,loss_d2,6,0.2
+Global L1,0.25,7,occupancy_128,loss_d1,6,0.40583972495671394
+Global L1,0.25,7,occupancy_128,loss_d2,6,0.2
+Global L1,0.5,1,density_count_mean,loss_d1,6,
+Global L1,0.5,1,density_count_mean,loss_d2,6,
+Global L1,0.5,1,surface_variation_mean,loss_d1,6,
+Global L1,0.5,1,surface_variation_mean,loss_d2,6,
+Global L1,0.5,1,planarity_mean,loss_d1,6,
+Global L1,0.5,1,planarity_mean,loss_d2,6,
+Global L1,0.5,1,roughness_mean,loss_d1,6,
+Global L1,0.5,1,roughness_mean,loss_d2,6,
+Global L1,0.5,1,linearity_mean,loss_d1,6,
+Global L1,0.5,1,linearity_mean,loss_d2,6,
+Global L1,0.5,1,points,loss_d1,6,
+Global L1,0.5,1,points,loss_d2,6,
+Global L1,0.5,1,occupancy_32,loss_d1,6,
+Global L1,0.5,1,occupancy_32,loss_d2,6,
+Global L1,0.5,1,occupancy_64,loss_d1,6,
+Global L1,0.5,1,occupancy_64,loss_d2,6,
+Global L1,0.5,1,occupancy_128,loss_d1,6,
+Global L1,0.5,1,occupancy_128,loss_d2,6,
+Global L1,0.5,2,density_count_mean,loss_d1,6,0.7714285714285715
+Global L1,0.5,2,density_count_mean,loss_d2,6,0.5428571428571429
+Global L1,0.5,2,surface_variation_mean,loss_d1,6,-0.8285714285714287
+Global L1,0.5,2,surface_variation_mean,loss_d2,6,-0.48571428571428577
+Global L1,0.5,2,planarity_mean,loss_d1,6,0.7714285714285715
+Global L1,0.5,2,planarity_mean,loss_d2,6,0.4285714285714286
+Global L1,0.5,2,roughness_mean,loss_d1,6,-0.7714285714285715
+Global L1,0.5,2,roughness_mean,loss_d2,6,-0.6
+Global L1,0.5,2,linearity_mean,loss_d1,6,-0.7714285714285715
+Global L1,0.5,2,linearity_mean,loss_d2,6,-0.4285714285714286
+Global L1,0.5,2,points,loss_d1,6,0.8857142857142858
+Global L1,0.5,2,points,loss_d2,6,0.7714285714285715
+Global L1,0.5,2,occupancy_32,loss_d1,6,-0.6571428571428573
+Global L1,0.5,2,occupancy_32,loss_d2,6,-0.08571428571428573
+Global L1,0.5,2,occupancy_64,loss_d1,6,-0.6571428571428573
+Global L1,0.5,2,occupancy_64,loss_d2,6,-0.08571428571428573
+Global L1,0.5,2,occupancy_128,loss_d1,6,-0.6571428571428573
+Global L1,0.5,2,occupancy_128,loss_d2,6,-0.08571428571428573
+Global L1,0.5,3,density_count_mean,loss_d1,6,0.48571428571428577
+Global L1,0.5,3,density_count_mean,loss_d2,6,0.8857142857142858
+Global L1,0.5,3,surface_variation_mean,loss_d1,6,-0.2571428571428572
+Global L1,0.5,3,surface_variation_mean,loss_d2,6,-0.7714285714285715
+Global L1,0.5,3,planarity_mean,loss_d1,6,0.3714285714285715
+Global L1,0.5,3,planarity_mean,loss_d2,6,0.8285714285714287
+Global L1,0.5,3,roughness_mean,loss_d1,6,-0.48571428571428577
+Global L1,0.5,3,roughness_mean,loss_d2,6,-0.7142857142857143
+Global L1,0.5,3,linearity_mean,loss_d1,6,-0.3714285714285715
+Global L1,0.5,3,linearity_mean,loss_d2,6,-0.8285714285714287
+Global L1,0.5,3,points,loss_d1,6,0.6
+Global L1,0.5,3,points,loss_d2,6,0.942857142857143
+Global L1,0.5,3,occupancy_32,loss_d1,6,0.08571428571428573
+Global L1,0.5,3,occupancy_32,loss_d2,6,-0.6
+Global L1,0.5,3,occupancy_64,loss_d1,6,0.08571428571428573
+Global L1,0.5,3,occupancy_64,loss_d2,6,-0.6
+Global L1,0.5,3,occupancy_128,loss_d1,6,0.08571428571428573
+Global L1,0.5,3,occupancy_128,loss_d2,6,-0.6
+Global L1,0.5,4,density_count_mean,loss_d1,6,0.2571428571428572
+Global L1,0.5,4,density_count_mean,loss_d2,6,0.942857142857143
+Global L1,0.5,4,surface_variation_mean,loss_d1,6,-0.08571428571428573
+Global L1,0.5,4,surface_variation_mean,loss_d2,6,-0.7142857142857143
+Global L1,0.5,4,planarity_mean,loss_d1,6,0.14285714285714288
+Global L1,0.5,4,planarity_mean,loss_d2,6,0.7714285714285715
+Global L1,0.5,4,roughness_mean,loss_d1,6,-0.3714285714285715
+Global L1,0.5,4,roughness_mean,loss_d2,6,-0.7714285714285715
+Global L1,0.5,4,linearity_mean,loss_d1,6,-0.14285714285714288
+Global L1,0.5,4,linearity_mean,loss_d2,6,-0.7714285714285715
+Global L1,0.5,4,points,loss_d1,6,0.3714285714285715
+Global L1,0.5,4,points,loss_d2,6,1.0
+Global L1,0.5,4,occupancy_32,loss_d1,6,0.2
+Global L1,0.5,4,occupancy_32,loss_d2,6,-0.5428571428571429
+Global L1,0.5,4,occupancy_64,loss_d1,6,0.2
+Global L1,0.5,4,occupancy_64,loss_d2,6,-0.5428571428571429
+Global L1,0.5,4,occupancy_128,loss_d1,6,0.2
+Global L1,0.5,4,occupancy_128,loss_d2,6,-0.5428571428571429
+Global L1,0.5,5,density_count_mean,loss_d1,6,-0.028571428571428574
+Global L1,0.5,5,density_count_mean,loss_d2,6,0.8857142857142858
+Global L1,0.5,5,surface_variation_mean,loss_d1,6,-0.6
+Global L1,0.5,5,surface_variation_mean,loss_d2,6,-0.7714285714285715
+Global L1,0.5,5,planarity_mean,loss_d1,6,0.5428571428571429
+Global L1,0.5,5,planarity_mean,loss_d2,6,0.8285714285714287
+Global L1,0.5,5,roughness_mean,loss_d1,6,-0.3142857142857143
+Global L1,0.5,5,roughness_mean,loss_d2,6,-0.7142857142857143
+Global L1,0.5,5,linearity_mean,loss_d1,6,-0.5428571428571429
+Global L1,0.5,5,linearity_mean,loss_d2,6,-0.8285714285714287
+Global L1,0.5,5,points,loss_d1,6,0.08571428571428573
+Global L1,0.5,5,points,loss_d2,6,0.942857142857143
+Global L1,0.5,5,occupancy_32,loss_d1,6,-0.4285714285714286
+Global L1,0.5,5,occupancy_32,loss_d2,6,-0.6
+Global L1,0.5,5,occupancy_64,loss_d1,6,-0.4285714285714286
+Global L1,0.5,5,occupancy_64,loss_d2,6,-0.6
+Global L1,0.5,5,occupancy_128,loss_d1,6,-0.4285714285714286
+Global L1,0.5,5,occupancy_128,loss_d2,6,-0.6
+Global L1,0.5,6,density_count_mean,loss_d1,6,0.7714285714285715
+Global L1,0.5,6,density_count_mean,loss_d2,6,0.6
+Global L1,0.5,6,surface_variation_mean,loss_d1,6,-0.8285714285714287
+Global L1,0.5,6,surface_variation_mean,loss_d2,6,-1.0
+Global L1,0.5,6,planarity_mean,loss_d1,6,0.7714285714285715
+Global L1,0.5,6,planarity_mean,loss_d2,6,0.942857142857143
+Global L1,0.5,6,roughness_mean,loss_d1,6,-0.7714285714285715
+Global L1,0.5,6,roughness_mean,loss_d2,6,-0.942857142857143
+Global L1,0.5,6,linearity_mean,loss_d1,6,-0.7714285714285715
+Global L1,0.5,6,linearity_mean,loss_d2,6,-0.942857142857143
+Global L1,0.5,6,points,loss_d1,6,0.8857142857142858
+Global L1,0.5,6,points,loss_d2,6,0.7142857142857143
+Global L1,0.5,6,occupancy_32,loss_d1,6,-0.6571428571428573
+Global L1,0.5,6,occupancy_32,loss_d2,6,-0.8285714285714287
+Global L1,0.5,6,occupancy_64,loss_d1,6,-0.6571428571428573
+Global L1,0.5,6,occupancy_64,loss_d2,6,-0.8285714285714287
+Global L1,0.5,6,occupancy_128,loss_d1,6,-0.6571428571428573
+Global L1,0.5,6,occupancy_128,loss_d2,6,-0.8285714285714287
+Global L1,0.5,7,density_count_mean,loss_d1,6,0.6
+Global L1,0.5,7,density_count_mean,loss_d2,6,0.6
+Global L1,0.5,7,surface_variation_mean,loss_d1,6,-1.0
+Global L1,0.5,7,surface_variation_mean,loss_d2,6,-1.0
+Global L1,0.5,7,planarity_mean,loss_d1,6,0.942857142857143
+Global L1,0.5,7,planarity_mean,loss_d2,6,0.942857142857143
+Global L1,0.5,7,roughness_mean,loss_d1,6,-0.942857142857143
+Global L1,0.5,7,roughness_mean,loss_d2,6,-0.942857142857143
+Global L1,0.5,7,linearity_mean,loss_d1,6,-0.942857142857143
+Global L1,0.5,7,linearity_mean,loss_d2,6,-0.942857142857143
+Global L1,0.5,7,points,loss_d1,6,0.7142857142857143
+Global L1,0.5,7,points,loss_d2,6,0.7142857142857143
+Global L1,0.5,7,occupancy_32,loss_d1,6,-0.8285714285714287
+Global L1,0.5,7,occupancy_32,loss_d2,6,-0.8285714285714287
+Global L1,0.5,7,occupancy_64,loss_d1,6,-0.8285714285714287
+Global L1,0.5,7,occupancy_64,loss_d2,6,-0.8285714285714287
+Global L1,0.5,7,occupancy_128,loss_d1,6,-0.8285714285714287
+Global L1,0.5,7,occupancy_128,loss_d2,6,-0.8285714285714287
+Interface,0.0625,1,density_count_mean,loss_d1,6,0.6571428571428573
+Interface,0.0625,1,density_count_mean,loss_d2,6,0.3714285714285715
+Interface,0.0625,1,surface_variation_mean,loss_d1,6,-0.942857142857143
+Interface,0.0625,1,surface_variation_mean,loss_d2,6,0.14285714285714288
+Interface,0.0625,1,planarity_mean,loss_d1,6,0.8857142857142858
+Interface,0.0625,1,planarity_mean,loss_d2,6,0.028571428571428574
+Interface,0.0625,1,roughness_mean,loss_d1,6,-1.0
+Interface,0.0625,1,roughness_mean,loss_d2,6,-0.14285714285714288
+Interface,0.0625,1,linearity_mean,loss_d1,6,-0.8857142857142858
+Interface,0.0625,1,linearity_mean,loss_d2,6,-0.028571428571428574
+Interface,0.0625,1,points,loss_d1,6,0.7714285714285715
+Interface,0.0625,1,points,loss_d2,6,0.2571428571428572
+Interface,0.0625,1,occupancy_32,loss_d1,6,-0.7714285714285715
+Interface,0.0625,1,occupancy_32,loss_d2,6,0.08571428571428573
+Interface,0.0625,1,occupancy_64,loss_d1,6,-0.7714285714285715
+Interface,0.0625,1,occupancy_64,loss_d2,6,0.08571428571428573
+Interface,0.0625,1,occupancy_128,loss_d1,6,-0.7714285714285715
+Interface,0.0625,1,occupancy_128,loss_d2,6,0.08571428571428573
+Interface,0.0625,2,density_count_mean,loss_d1,6,0.6571428571428573
+Interface,0.0625,2,density_count_mean,loss_d2,6,-0.8857142857142858
+Interface,0.0625,2,surface_variation_mean,loss_d1,6,-0.942857142857143
+Interface,0.0625,2,surface_variation_mean,loss_d2,6,0.2571428571428572
+Interface,0.0625,2,planarity_mean,loss_d1,6,0.8857142857142858
+Interface,0.0625,2,planarity_mean,loss_d2,6,-0.3714285714285715
+Interface,0.0625,2,roughness_mean,loss_d1,6,-1.0
+Interface,0.0625,2,roughness_mean,loss_d2,6,0.3142857142857143
+Interface,0.0625,2,linearity_mean,loss_d1,6,-0.8857142857142858
+Interface,0.0625,2,linearity_mean,loss_d2,6,0.3714285714285715
+Interface,0.0625,2,points,loss_d1,6,0.7714285714285715
+Interface,0.0625,2,points,loss_d2,6,-0.7142857142857143
+Interface,0.0625,2,occupancy_32,loss_d1,6,-0.7714285714285715
+Interface,0.0625,2,occupancy_32,loss_d2,6,0.48571428571428577
+Interface,0.0625,2,occupancy_64,loss_d1,6,-0.7714285714285715
+Interface,0.0625,2,occupancy_64,loss_d2,6,0.48571428571428577
+Interface,0.0625,2,occupancy_128,loss_d1,6,-0.7714285714285715
+Interface,0.0625,2,occupancy_128,loss_d2,6,0.48571428571428577
+Interface,0.0625,3,density_count_mean,loss_d1,6,0.6
+Interface,0.0625,3,density_count_mean,loss_d2,6,-0.08571428571428573
+Interface,0.0625,3,surface_variation_mean,loss_d1,6,-1.0
+Interface,0.0625,3,surface_variation_mean,loss_d2,6,-0.7142857142857143
+Interface,0.0625,3,planarity_mean,loss_d1,6,0.942857142857143
+Interface,0.0625,3,planarity_mean,loss_d2,6,0.6
+Interface,0.0625,3,roughness_mean,loss_d1,6,-0.942857142857143
+Interface,0.0625,3,roughness_mean,loss_d2,6,-0.6
+Interface,0.0625,3,linearity_mean,loss_d1,6,-0.942857142857143
+Interface,0.0625,3,linearity_mean,loss_d2,6,-0.6
+Interface,0.0625,3,points,loss_d1,6,0.7142857142857143
+Interface,0.0625,3,points,loss_d2,6,0.14285714285714288
+Interface,0.0625,3,occupancy_32,loss_d1,6,-0.8285714285714287
+Interface,0.0625,3,occupancy_32,loss_d2,6,-0.3714285714285715
+Interface,0.0625,3,occupancy_64,loss_d1,6,-0.8285714285714287
+Interface,0.0625,3,occupancy_64,loss_d2,6,-0.3714285714285715
+Interface,0.0625,3,occupancy_128,loss_d1,6,-0.8285714285714287
+Interface,0.0625,3,occupancy_128,loss_d2,6,-0.3714285714285715
+Interface,0.0625,4,density_count_mean,loss_d1,6,0.5428571428571429
+Interface,0.0625,4,density_count_mean,loss_d2,6,0.7142857142857143
+Interface,0.0625,4,surface_variation_mean,loss_d1,6,-0.8285714285714287
+Interface,0.0625,4,surface_variation_mean,loss_d2,6,-0.6571428571428573
+Interface,0.0625,4,planarity_mean,loss_d1,6,0.8857142857142858
+Interface,0.0625,4,planarity_mean,loss_d2,6,0.7142857142857143
+Interface,0.0625,4,roughness_mean,loss_d1,6,-0.6571428571428573
+Interface,0.0625,4,roughness_mean,loss_d2,6,-0.8285714285714287
+Interface,0.0625,4,linearity_mean,loss_d1,6,-0.8857142857142858
+Interface,0.0625,4,linearity_mean,loss_d2,6,-0.7142857142857143
+Interface,0.0625,4,points,loss_d1,6,0.6571428571428573
+Interface,0.0625,4,points,loss_d2,6,0.8285714285714287
+Interface,0.0625,4,occupancy_32,loss_d1,6,-0.5428571428571429
+Interface,0.0625,4,occupancy_32,loss_d2,6,-0.3714285714285715
+Interface,0.0625,4,occupancy_64,loss_d1,6,-0.5428571428571429
+Interface,0.0625,4,occupancy_64,loss_d2,6,-0.3714285714285715
+Interface,0.0625,4,occupancy_128,loss_d1,6,-0.5428571428571429
+Interface,0.0625,4,occupancy_128,loss_d2,6,-0.3714285714285715
+Interface,0.0625,5,density_count_mean,loss_d1,6,0.942857142857143
+Interface,0.0625,5,density_count_mean,loss_d2,6,0.08571428571428573
+Interface,0.0625,5,surface_variation_mean,loss_d1,6,-0.6571428571428573
+Interface,0.0625,5,surface_variation_mean,loss_d2,6,0.3714285714285715
+Interface,0.0625,5,planarity_mean,loss_d1,6,0.7714285714285715
+Interface,0.0625,5,planarity_mean,loss_d2,6,-0.2571428571428572
+Interface,0.0625,5,roughness_mean,loss_d1,6,-0.6
+Interface,0.0625,5,roughness_mean,loss_d2,6,0.2571428571428572
+Interface,0.0625,5,linearity_mean,loss_d1,6,-0.7714285714285715
+Interface,0.0625,5,linearity_mean,loss_d2,6,0.2571428571428572
+Interface,0.0625,5,points,loss_d1,6,0.8857142857142858
+Interface,0.0625,5,points,loss_d2,6,0.2
+Interface,0.0625,5,occupancy_32,loss_d1,6,-0.6571428571428573
+Interface,0.0625,5,occupancy_32,loss_d2,6,0.7142857142857143
+Interface,0.0625,5,occupancy_64,loss_d1,6,-0.6571428571428573
+Interface,0.0625,5,occupancy_64,loss_d2,6,0.7142857142857143
+Interface,0.0625,5,occupancy_128,loss_d1,6,-0.6571428571428573
+Interface,0.0625,5,occupancy_128,loss_d2,6,0.7142857142857143
+Interface,0.0625,6,density_count_mean,loss_d1,6,0.7714285714285715
+Interface,0.0625,6,density_count_mean,loss_d2,6,-0.7714285714285715
+Interface,0.0625,6,surface_variation_mean,loss_d1,6,-0.028571428571428574
+Interface,0.0625,6,surface_variation_mean,loss_d2,6,0.8285714285714287
+Interface,0.0625,6,planarity_mean,loss_d1,6,0.2
+Interface,0.0625,6,planarity_mean,loss_d2,6,-0.7714285714285715
+Interface,0.0625,6,roughness_mean,loss_d1,6,-0.14285714285714288
+Interface,0.0625,6,roughness_mean,loss_d2,6,0.942857142857143
+Interface,0.0625,6,linearity_mean,loss_d1,6,-0.2
+Interface,0.0625,6,linearity_mean,loss_d2,6,0.7714285714285715
+Interface,0.0625,6,points,loss_d1,6,0.5428571428571429
+Interface,0.0625,6,points,loss_d2,6,-0.8857142857142858
+Interface,0.0625,6,occupancy_32,loss_d1,6,-0.3142857142857143
+Interface,0.0625,6,occupancy_32,loss_d2,6,0.6571428571428573
+Interface,0.0625,6,occupancy_64,loss_d1,6,-0.3142857142857143
+Interface,0.0625,6,occupancy_64,loss_d2,6,0.6571428571428573
+Interface,0.0625,6,occupancy_128,loss_d1,6,-0.3142857142857143
+Interface,0.0625,6,occupancy_128,loss_d2,6,0.6571428571428573
+Interface,0.0625,7,density_count_mean,loss_d1,6,0.7714285714285715
+Interface,0.0625,7,density_count_mean,loss_d2,6,0.7714285714285715
+Interface,0.0625,7,surface_variation_mean,loss_d1,6,-0.8285714285714287
+Interface,0.0625,7,surface_variation_mean,loss_d2,6,-0.8285714285714287
+Interface,0.0625,7,planarity_mean,loss_d1,6,0.7714285714285715
+Interface,0.0625,7,planarity_mean,loss_d2,6,0.7714285714285715
+Interface,0.0625,7,roughness_mean,loss_d1,6,-0.7714285714285715
+Interface,0.0625,7,roughness_mean,loss_d2,6,-0.7714285714285715
+Interface,0.0625,7,linearity_mean,loss_d1,6,-0.7714285714285715
+Interface,0.0625,7,linearity_mean,loss_d2,6,-0.7714285714285715
+Interface,0.0625,7,points,loss_d1,6,0.8857142857142858
+Interface,0.0625,7,points,loss_d2,6,0.8857142857142858
+Interface,0.0625,7,occupancy_32,loss_d1,6,-0.6571428571428573
+Interface,0.0625,7,occupancy_32,loss_d2,6,-0.6571428571428573
+Interface,0.0625,7,occupancy_64,loss_d1,6,-0.6571428571428573
+Interface,0.0625,7,occupancy_64,loss_d2,6,-0.6571428571428573
+Interface,0.0625,7,occupancy_128,loss_d1,6,-0.6571428571428573
+Interface,0.0625,7,occupancy_128,loss_d2,6,-0.6571428571428573
+Interface,0.125,1,density_count_mean,loss_d1,6,0.942857142857143
+Interface,0.125,1,density_count_mean,loss_d2,6,-0.3142857142857143
+Interface,0.125,1,surface_variation_mean,loss_d1,6,-0.7142857142857143
+Interface,0.125,1,surface_variation_mean,loss_d2,6,0.08571428571428573
+Interface,0.125,1,planarity_mean,loss_d1,6,0.7714285714285715
+Interface,0.125,1,planarity_mean,loss_d2,6,-0.2571428571428572
+Interface,0.125,1,roughness_mean,loss_d1,6,-0.7714285714285715
+Interface,0.125,1,roughness_mean,loss_d2,6,-0.08571428571428573
+Interface,0.125,1,linearity_mean,loss_d1,6,-0.7714285714285715
+Interface,0.125,1,linearity_mean,loss_d2,6,0.2571428571428572
+Interface,0.125,1,points,loss_d1,6,1.0
+Interface,0.125,1,points,loss_d2,6,-0.3714285714285715
+Interface,0.125,1,occupancy_32,loss_d1,6,-0.5428571428571429
+Interface,0.125,1,occupancy_32,loss_d2,6,-0.2
+Interface,0.125,1,occupancy_64,loss_d1,6,-0.5428571428571429
+Interface,0.125,1,occupancy_64,loss_d2,6,-0.2
+Interface,0.125,1,occupancy_128,loss_d1,6,-0.5428571428571429
+Interface,0.125,1,occupancy_128,loss_d2,6,-0.2
+Interface,0.125,2,density_count_mean,loss_d1,6,0.6571428571428573
+Interface,0.125,2,density_count_mean,loss_d2,6,-0.3714285714285715
+Interface,0.125,2,surface_variation_mean,loss_d1,6,-0.942857142857143
+Interface,0.125,2,surface_variation_mean,loss_d2,6,-0.3714285714285715
+Interface,0.125,2,planarity_mean,loss_d1,6,0.8857142857142858
+Interface,0.125,2,planarity_mean,loss_d2,6,0.3142857142857143
+Interface,0.125,2,roughness_mean,loss_d1,6,-0.8285714285714287
+Interface,0.125,2,roughness_mean,loss_d2,6,-0.2
+Interface,0.125,2,linearity_mean,loss_d1,6,-0.8857142857142858
+Interface,0.125,2,linearity_mean,loss_d2,6,-0.3142857142857143
+Interface,0.125,2,points,loss_d1,6,0.7714285714285715
+Interface,0.125,2,points,loss_d2,6,-0.14285714285714288
+Interface,0.125,2,occupancy_32,loss_d1,6,-0.7714285714285715
+Interface,0.125,2,occupancy_32,loss_d2,6,0.028571428571428574
+Interface,0.125,2,occupancy_64,loss_d1,6,-0.7714285714285715
+Interface,0.125,2,occupancy_64,loss_d2,6,0.028571428571428574
+Interface,0.125,2,occupancy_128,loss_d1,6,-0.7714285714285715
+Interface,0.125,2,occupancy_128,loss_d2,6,0.028571428571428574
+Interface,0.125,3,density_count_mean,loss_d1,6,0.8285714285714287
+Interface,0.125,3,density_count_mean,loss_d2,6,0.8285714285714287
+Interface,0.125,3,surface_variation_mean,loss_d1,6,-0.7714285714285715
+Interface,0.125,3,surface_variation_mean,loss_d2,6,-0.7714285714285715
+Interface,0.125,3,planarity_mean,loss_d1,6,0.7142857142857143
+Interface,0.125,3,planarity_mean,loss_d2,6,0.7142857142857143
+Interface,0.125,3,roughness_mean,loss_d1,6,-0.8285714285714287
+Interface,0.125,3,roughness_mean,loss_d2,6,-0.8285714285714287
+Interface,0.125,3,linearity_mean,loss_d1,6,-0.7142857142857143
+Interface,0.125,3,linearity_mean,loss_d2,6,-0.7142857142857143
+Interface,0.125,3,points,loss_d1,6,0.942857142857143
+Interface,0.125,3,points,loss_d2,6,0.942857142857143
+Interface,0.125,3,occupancy_32,loss_d1,6,-0.6
+Interface,0.125,3,occupancy_32,loss_d2,6,-0.6
+Interface,0.125,3,occupancy_64,loss_d1,6,-0.6
+Interface,0.125,3,occupancy_64,loss_d2,6,-0.6
+Interface,0.125,3,occupancy_128,loss_d1,6,-0.6
+Interface,0.125,3,occupancy_128,loss_d2,6,-0.6
+Interface,0.125,4,density_count_mean,loss_d1,6,0.942857142857143
+Interface,0.125,4,density_count_mean,loss_d2,6,0.942857142857143
+Interface,0.125,4,surface_variation_mean,loss_d1,6,-0.7142857142857143
+Interface,0.125,4,surface_variation_mean,loss_d2,6,-0.7142857142857143
+Interface,0.125,4,planarity_mean,loss_d1,6,0.7714285714285715
+Interface,0.125,4,planarity_mean,loss_d2,6,0.7714285714285715
+Interface,0.125,4,roughness_mean,loss_d1,6,-0.7714285714285715
+Interface,0.125,4,roughness_mean,loss_d2,6,-0.7714285714285715
+Interface,0.125,4,linearity_mean,loss_d1,6,-0.7714285714285715
+Interface,0.125,4,linearity_mean,loss_d2,6,-0.7714285714285715
+Interface,0.125,4,points,loss_d1,6,1.0
+Interface,0.125,4,points,loss_d2,6,1.0
+Interface,0.125,4,occupancy_32,loss_d1,6,-0.5428571428571429
+Interface,0.125,4,occupancy_32,loss_d2,6,-0.5428571428571429
+Interface,0.125,4,occupancy_64,loss_d1,6,-0.5428571428571429
+Interface,0.125,4,occupancy_64,loss_d2,6,-0.5428571428571429
+Interface,0.125,4,occupancy_128,loss_d1,6,-0.5428571428571429
+Interface,0.125,4,occupancy_128,loss_d2,6,-0.5428571428571429
+Interface,0.125,5,density_count_mean,loss_d1,6,0.6571428571428573
+Interface,0.125,5,density_count_mean,loss_d2,6,0.7714285714285715
+Interface,0.125,5,surface_variation_mean,loss_d1,6,-0.7714285714285715
+Interface,0.125,5,surface_variation_mean,loss_d2,6,-0.6571428571428573
+Interface,0.125,5,planarity_mean,loss_d1,6,0.7142857142857143
+Interface,0.125,5,planarity_mean,loss_d2,6,0.6
+Interface,0.125,5,roughness_mean,loss_d1,6,-0.6571428571428573
+Interface,0.125,5,roughness_mean,loss_d2,6,-0.6
+Interface,0.125,5,linearity_mean,loss_d1,6,-0.7142857142857143
+Interface,0.125,5,linearity_mean,loss_d2,6,-0.6
+Interface,0.125,5,points,loss_d1,6,0.6
+Interface,0.125,5,points,loss_d2,6,0.7142857142857143
+Interface,0.125,5,occupancy_32,loss_d1,6,-0.942857142857143
+Interface,0.125,5,occupancy_32,loss_d2,6,-0.8285714285714287
+Interface,0.125,5,occupancy_64,loss_d1,6,-0.942857142857143
+Interface,0.125,5,occupancy_64,loss_d2,6,-0.8285714285714287
+Interface,0.125,5,occupancy_128,loss_d1,6,-0.942857142857143
+Interface,0.125,5,occupancy_128,loss_d2,6,-0.8285714285714287
+Interface,0.125,6,density_count_mean,loss_d1,6,0.7714285714285715
+Interface,0.125,6,density_count_mean,loss_d2,6,0.7714285714285715
+Interface,0.125,6,surface_variation_mean,loss_d1,6,-0.8285714285714287
+Interface,0.125,6,surface_variation_mean,loss_d2,6,-0.8285714285714287
+Interface,0.125,6,planarity_mean,loss_d1,6,0.7714285714285715
+Interface,0.125,6,planarity_mean,loss_d2,6,0.7714285714285715
+Interface,0.125,6,roughness_mean,loss_d1,6,-0.7714285714285715
+Interface,0.125,6,roughness_mean,loss_d2,6,-0.7714285714285715
+Interface,0.125,6,linearity_mean,loss_d1,6,-0.7714285714285715
+Interface,0.125,6,linearity_mean,loss_d2,6,-0.7714285714285715
+Interface,0.125,6,points,loss_d1,6,0.8857142857142858
+Interface,0.125,6,points,loss_d2,6,0.8857142857142858
+Interface,0.125,6,occupancy_32,loss_d1,6,-0.6571428571428573
+Interface,0.125,6,occupancy_32,loss_d2,6,-0.6571428571428573
+Interface,0.125,6,occupancy_64,loss_d1,6,-0.6571428571428573
+Interface,0.125,6,occupancy_64,loss_d2,6,-0.6571428571428573
+Interface,0.125,6,occupancy_128,loss_d1,6,-0.6571428571428573
+Interface,0.125,6,occupancy_128,loss_d2,6,-0.6571428571428573
+Interface,0.125,7,density_count_mean,loss_d1,6,0.8285714285714287
+Interface,0.125,7,density_count_mean,loss_d2,6,0.7714285714285715
+Interface,0.125,7,surface_variation_mean,loss_d1,6,-0.7714285714285715
+Interface,0.125,7,surface_variation_mean,loss_d2,6,-0.8857142857142858
+Interface,0.125,7,planarity_mean,loss_d1,6,0.7142857142857143
+Interface,0.125,7,planarity_mean,loss_d2,6,0.942857142857143
+Interface,0.125,7,roughness_mean,loss_d1,6,-0.8285714285714287
+Interface,0.125,7,roughness_mean,loss_d2,6,-0.7714285714285715
+Interface,0.125,7,linearity_mean,loss_d1,6,-0.7142857142857143
+Interface,0.125,7,linearity_mean,loss_d2,6,-0.942857142857143
+Interface,0.125,7,points,loss_d1,6,0.942857142857143
+Interface,0.125,7,points,loss_d2,6,0.8285714285714287
+Interface,0.125,7,occupancy_32,loss_d1,6,-0.6
+Interface,0.125,7,occupancy_32,loss_d2,6,-0.7142857142857143
+Interface,0.125,7,occupancy_64,loss_d1,6,-0.6
+Interface,0.125,7,occupancy_64,loss_d2,6,-0.7142857142857143
+Interface,0.125,7,occupancy_128,loss_d1,6,-0.6
+Interface,0.125,7,occupancy_128,loss_d2,6,-0.7142857142857143
+Interface,0.25,1,density_count_mean,loss_d1,6,0.6571428571428573
+Interface,0.25,1,density_count_mean,loss_d2,6,0.08571428571428573
+Interface,0.25,1,surface_variation_mean,loss_d1,6,-0.942857142857143
+Interface,0.25,1,surface_variation_mean,loss_d2,6,-0.3714285714285715
+Interface,0.25,1,planarity_mean,loss_d1,6,0.8857142857142858
+Interface,0.25,1,planarity_mean,loss_d2,6,0.4285714285714286
+Interface,0.25,1,roughness_mean,loss_d1,6,-1.0
+Interface,0.25,1,roughness_mean,loss_d2,6,-0.08571428571428573
+Interface,0.25,1,linearity_mean,loss_d1,6,-0.8857142857142858
+Interface,0.25,1,linearity_mean,loss_d2,6,-0.4285714285714286
+Interface,0.25,1,points,loss_d1,6,0.7714285714285715
+Interface,0.25,1,points,loss_d2,6,-0.028571428571428574
+Interface,0.25,1,occupancy_32,loss_d1,6,-0.7714285714285715
+Interface,0.25,1,occupancy_32,loss_d2,6,-0.5428571428571429
+Interface,0.25,1,occupancy_64,loss_d1,6,-0.7714285714285715
+Interface,0.25,1,occupancy_64,loss_d2,6,-0.5428571428571429
+Interface,0.25,1,occupancy_128,loss_d1,6,-0.7714285714285715
+Interface,0.25,1,occupancy_128,loss_d2,6,-0.5428571428571429
+Interface,0.25,2,density_count_mean,loss_d1,6,0.6571428571428573
+Interface,0.25,2,density_count_mean,loss_d2,6,0.5428571428571429
+Interface,0.25,2,surface_variation_mean,loss_d1,6,-0.942857142857143
+Interface,0.25,2,surface_variation_mean,loss_d2,6,-0.942857142857143
+Interface,0.25,2,planarity_mean,loss_d1,6,0.8857142857142858
+Interface,0.25,2,planarity_mean,loss_d2,6,0.8285714285714287
+Interface,0.25,2,roughness_mean,loss_d1,6,-0.8285714285714287
+Interface,0.25,2,roughness_mean,loss_d2,6,-0.8857142857142858
+Interface,0.25,2,linearity_mean,loss_d1,6,-0.8857142857142858
+Interface,0.25,2,linearity_mean,loss_d2,6,-0.8285714285714287
+Interface,0.25,2,points,loss_d1,6,0.7714285714285715
+Interface,0.25,2,points,loss_d2,6,0.6
+Interface,0.25,2,occupancy_32,loss_d1,6,-0.7714285714285715
+Interface,0.25,2,occupancy_32,loss_d2,6,-0.942857142857143
+Interface,0.25,2,occupancy_64,loss_d1,6,-0.7714285714285715
+Interface,0.25,2,occupancy_64,loss_d2,6,-0.942857142857143
+Interface,0.25,2,occupancy_128,loss_d1,6,-0.7714285714285715
+Interface,0.25,2,occupancy_128,loss_d2,6,-0.942857142857143
+Interface,0.25,3,density_count_mean,loss_d1,6,0.6571428571428573
+Interface,0.25,3,density_count_mean,loss_d2,6,0.7714285714285715
+Interface,0.25,3,surface_variation_mean,loss_d1,6,-0.942857142857143
+Interface,0.25,3,surface_variation_mean,loss_d2,6,-0.8857142857142858
+Interface,0.25,3,planarity_mean,loss_d1,6,0.8857142857142858
+Interface,0.25,3,planarity_mean,loss_d2,6,0.942857142857143
+Interface,0.25,3,roughness_mean,loss_d1,6,-0.8285714285714287
+Interface,0.25,3,roughness_mean,loss_d2,6,-0.942857142857143
+Interface,0.25,3,linearity_mean,loss_d1,6,-0.8857142857142858
+Interface,0.25,3,linearity_mean,loss_d2,6,-0.942857142857143
+Interface,0.25,3,points,loss_d1,6,0.7714285714285715
+Interface,0.25,3,points,loss_d2,6,0.8285714285714287
+Interface,0.25,3,occupancy_32,loss_d1,6,-0.7714285714285715
+Interface,0.25,3,occupancy_32,loss_d2,6,-0.7142857142857143
+Interface,0.25,3,occupancy_64,loss_d1,6,-0.7714285714285715
+Interface,0.25,3,occupancy_64,loss_d2,6,-0.7142857142857143
+Interface,0.25,3,occupancy_128,loss_d1,6,-0.7714285714285715
+Interface,0.25,3,occupancy_128,loss_d2,6,-0.7142857142857143
+Interface,0.25,4,density_count_mean,loss_d1,6,0.8857142857142858
+Interface,0.25,4,density_count_mean,loss_d2,6,0.942857142857143
+Interface,0.25,4,surface_variation_mean,loss_d1,6,-0.7714285714285715
+Interface,0.25,4,surface_variation_mean,loss_d2,6,-0.7142857142857143
+Interface,0.25,4,planarity_mean,loss_d1,6,0.8285714285714287
+Interface,0.25,4,planarity_mean,loss_d2,6,0.7714285714285715
+Interface,0.25,4,roughness_mean,loss_d1,6,-0.7142857142857143
+Interface,0.25,4,roughness_mean,loss_d2,6,-0.7714285714285715
+Interface,0.25,4,linearity_mean,loss_d1,6,-0.8285714285714287
+Interface,0.25,4,linearity_mean,loss_d2,6,-0.7714285714285715
+Interface,0.25,4,points,loss_d1,6,0.942857142857143
+Interface,0.25,4,points,loss_d2,6,1.0
+Interface,0.25,4,occupancy_32,loss_d1,6,-0.6
+Interface,0.25,4,occupancy_32,loss_d2,6,-0.5428571428571429
+Interface,0.25,4,occupancy_64,loss_d1,6,-0.6
+Interface,0.25,4,occupancy_64,loss_d2,6,-0.5428571428571429
+Interface,0.25,4,occupancy_128,loss_d1,6,-0.6
+Interface,0.25,4,occupancy_128,loss_d2,6,-0.5428571428571429
+Interface,0.25,5,density_count_mean,loss_d1,6,0.7714285714285715
+Interface,0.25,5,density_count_mean,loss_d2,6,0.8285714285714287
+Interface,0.25,5,surface_variation_mean,loss_d1,6,-0.8285714285714287
+Interface,0.25,5,surface_variation_mean,loss_d2,6,-0.7714285714285715
+Interface,0.25,5,planarity_mean,loss_d1,6,0.7714285714285715
+Interface,0.25,5,planarity_mean,loss_d2,6,0.7142857142857143
+Interface,0.25,5,roughness_mean,loss_d1,6,-0.7714285714285715
+Interface,0.25,5,roughness_mean,loss_d2,6,-0.8285714285714287
+Interface,0.25,5,linearity_mean,loss_d1,6,-0.7714285714285715
+Interface,0.25,5,linearity_mean,loss_d2,6,-0.7142857142857143
+Interface,0.25,5,points,loss_d1,6,0.8857142857142858
+Interface,0.25,5,points,loss_d2,6,0.942857142857143
+Interface,0.25,5,occupancy_32,loss_d1,6,-0.6571428571428573
+Interface,0.25,5,occupancy_32,loss_d2,6,-0.6
+Interface,0.25,5,occupancy_64,loss_d1,6,-0.6571428571428573
+Interface,0.25,5,occupancy_64,loss_d2,6,-0.6
+Interface,0.25,5,occupancy_128,loss_d1,6,-0.6571428571428573
+Interface,0.25,5,occupancy_128,loss_d2,6,-0.6
+Interface,0.25,6,density_count_mean,loss_d1,6,0.8285714285714287
+Interface,0.25,6,density_count_mean,loss_d2,6,0.7714285714285715
+Interface,0.25,6,surface_variation_mean,loss_d1,6,-0.7714285714285715
+Interface,0.25,6,surface_variation_mean,loss_d2,6,-0.8285714285714287
+Interface,0.25,6,planarity_mean,loss_d1,6,0.7142857142857143
+Interface,0.25,6,planarity_mean,loss_d2,6,0.7714285714285715
+Interface,0.25,6,roughness_mean,loss_d1,6,-0.8285714285714287
+Interface,0.25,6,roughness_mean,loss_d2,6,-0.7714285714285715
+Interface,0.25,6,linearity_mean,loss_d1,6,-0.7142857142857143
+Interface,0.25,6,linearity_mean,loss_d2,6,-0.7714285714285715
+Interface,0.25,6,points,loss_d1,6,0.942857142857143
+Interface,0.25,6,points,loss_d2,6,0.8857142857142858
+Interface,0.25,6,occupancy_32,loss_d1,6,-0.6
+Interface,0.25,6,occupancy_32,loss_d2,6,-0.6571428571428573
+Interface,0.25,6,occupancy_64,loss_d1,6,-0.6
+Interface,0.25,6,occupancy_64,loss_d2,6,-0.6571428571428573
+Interface,0.25,6,occupancy_128,loss_d1,6,-0.6
+Interface,0.25,6,occupancy_128,loss_d2,6,-0.6571428571428573
+Interface,0.25,7,density_count_mean,loss_d1,6,0.7714285714285715
+Interface,0.25,7,density_count_mean,loss_d2,6,0.6
+Interface,0.25,7,surface_variation_mean,loss_d1,6,-0.8285714285714287
+Interface,0.25,7,surface_variation_mean,loss_d2,6,-1.0
+Interface,0.25,7,planarity_mean,loss_d1,6,0.7714285714285715
+Interface,0.25,7,planarity_mean,loss_d2,6,0.942857142857143
+Interface,0.25,7,roughness_mean,loss_d1,6,-0.7714285714285715
+Interface,0.25,7,roughness_mean,loss_d2,6,-0.942857142857143
+Interface,0.25,7,linearity_mean,loss_d1,6,-0.7714285714285715
+Interface,0.25,7,linearity_mean,loss_d2,6,-0.942857142857143
+Interface,0.25,7,points,loss_d1,6,0.8857142857142858
+Interface,0.25,7,points,loss_d2,6,0.7142857142857143
+Interface,0.25,7,occupancy_32,loss_d1,6,-0.6571428571428573
+Interface,0.25,7,occupancy_32,loss_d2,6,-0.8285714285714287
+Interface,0.25,7,occupancy_64,loss_d1,6,-0.6571428571428573
+Interface,0.25,7,occupancy_64,loss_d2,6,-0.8285714285714287
+Interface,0.25,7,occupancy_128,loss_d1,6,-0.6571428571428573
+Interface,0.25,7,occupancy_128,loss_d2,6,-0.8285714285714287
+Interface,0.5,1,density_count_mean,loss_d1,6,0.2571428571428572
+Interface,0.5,1,density_count_mean,loss_d2,6,0.7142857142857143
+Interface,0.5,1,surface_variation_mean,loss_d1,6,-0.8285714285714287
+Interface,0.5,1,surface_variation_mean,loss_d2,6,-0.7714285714285715
+Interface,0.5,1,planarity_mean,loss_d1,6,0.6571428571428573
+Interface,0.5,1,planarity_mean,loss_d2,6,0.6571428571428573
+Interface,0.5,1,roughness_mean,loss_d1,6,-0.7142857142857143
+Interface,0.5,1,roughness_mean,loss_d2,6,-0.7142857142857143
+Interface,0.5,1,linearity_mean,loss_d1,6,-0.6571428571428573
+Interface,0.5,1,linearity_mean,loss_d2,6,-0.6571428571428573
+Interface,0.5,1,points,loss_d1,6,0.3142857142857143
+Interface,0.5,1,points,loss_d2,6,0.7714285714285715
+Interface,0.5,1,occupancy_32,loss_d1,6,-0.8857142857142858
+Interface,0.5,1,occupancy_32,loss_d2,6,-0.7714285714285715
+Interface,0.5,1,occupancy_64,loss_d1,6,-0.8857142857142858
+Interface,0.5,1,occupancy_64,loss_d2,6,-0.7714285714285715
+Interface,0.5,1,occupancy_128,loss_d1,6,-0.8857142857142858
+Interface,0.5,1,occupancy_128,loss_d2,6,-0.7714285714285715
+Interface,0.5,2,density_count_mean,loss_d1,6,0.6
+Interface,0.5,2,density_count_mean,loss_d2,6,0.942857142857143
+Interface,0.5,2,surface_variation_mean,loss_d1,6,-1.0
+Interface,0.5,2,surface_variation_mean,loss_d2,6,-0.7142857142857143
+Interface,0.5,2,planarity_mean,loss_d1,6,0.942857142857143
+Interface,0.5,2,planarity_mean,loss_d2,6,0.7714285714285715
+Interface,0.5,2,roughness_mean,loss_d1,6,-0.942857142857143
+Interface,0.5,2,roughness_mean,loss_d2,6,-0.7714285714285715
+Interface,0.5,2,linearity_mean,loss_d1,6,-0.942857142857143
+Interface,0.5,2,linearity_mean,loss_d2,6,-0.7714285714285715
+Interface,0.5,2,points,loss_d1,6,0.7142857142857143
+Interface,0.5,2,points,loss_d2,6,1.0
+Interface,0.5,2,occupancy_32,loss_d1,6,-0.8285714285714287
+Interface,0.5,2,occupancy_32,loss_d2,6,-0.5428571428571429
+Interface,0.5,2,occupancy_64,loss_d1,6,-0.8285714285714287
+Interface,0.5,2,occupancy_64,loss_d2,6,-0.5428571428571429
+Interface,0.5,2,occupancy_128,loss_d1,6,-0.8285714285714287
+Interface,0.5,2,occupancy_128,loss_d2,6,-0.5428571428571429
+Interface,0.5,3,density_count_mean,loss_d1,6,0.7714285714285715
+Interface,0.5,3,density_count_mean,loss_d2,6,0.14285714285714288
+Interface,0.5,3,surface_variation_mean,loss_d1,6,-0.8857142857142858
+Interface,0.5,3,surface_variation_mean,loss_d2,6,-0.4285714285714286
+Interface,0.5,3,planarity_mean,loss_d1,6,0.942857142857143
+Interface,0.5,3,planarity_mean,loss_d2,6,0.3714285714285715
+Interface,0.5,3,roughness_mean,loss_d1,6,-0.942857142857143
+Interface,0.5,3,roughness_mean,loss_d2,6,-0.6571428571428573
+Interface,0.5,3,linearity_mean,loss_d1,6,-0.942857142857143
+Interface,0.5,3,linearity_mean,loss_d2,6,-0.3714285714285715
+Interface,0.5,3,points,loss_d1,6,0.8285714285714287
+Interface,0.5,3,points,loss_d2,6,0.2571428571428572
+Interface,0.5,3,occupancy_32,loss_d1,6,-0.7142857142857143
+Interface,0.5,3,occupancy_32,loss_d2,6,-0.2571428571428572
+Interface,0.5,3,occupancy_64,loss_d1,6,-0.7142857142857143
+Interface,0.5,3,occupancy_64,loss_d2,6,-0.2571428571428572
+Interface,0.5,3,occupancy_128,loss_d1,6,-0.7142857142857143
+Interface,0.5,3,occupancy_128,loss_d2,6,-0.2571428571428572
+Interface,0.5,4,density_count_mean,loss_d1,6,0.6571428571428573
+Interface,0.5,4,density_count_mean,loss_d2,6,0.7714285714285715
+Interface,0.5,4,surface_variation_mean,loss_d1,6,-0.942857142857143
+Interface,0.5,4,surface_variation_mean,loss_d2,6,-0.8857142857142858
+Interface,0.5,4,planarity_mean,loss_d1,6,0.8857142857142858
+Interface,0.5,4,planarity_mean,loss_d2,6,0.942857142857143
+Interface,0.5,4,roughness_mean,loss_d1,6,-0.8285714285714287
+Interface,0.5,4,roughness_mean,loss_d2,6,-0.7714285714285715
+Interface,0.5,4,linearity_mean,loss_d1,6,-0.8857142857142858
+Interface,0.5,4,linearity_mean,loss_d2,6,-0.942857142857143
+Interface,0.5,4,points,loss_d1,6,0.7714285714285715
+Interface,0.5,4,points,loss_d2,6,0.8285714285714287
+Interface,0.5,4,occupancy_32,loss_d1,6,-0.7714285714285715
+Interface,0.5,4,occupancy_32,loss_d2,6,-0.7142857142857143
+Interface,0.5,4,occupancy_64,loss_d1,6,-0.7714285714285715
+Interface,0.5,4,occupancy_64,loss_d2,6,-0.7142857142857143
+Interface,0.5,4,occupancy_128,loss_d1,6,-0.7714285714285715
+Interface,0.5,4,occupancy_128,loss_d2,6,-0.7142857142857143
+Interface,0.5,5,density_count_mean,loss_d1,6,0.7714285714285715
+Interface,0.5,5,density_count_mean,loss_d2,6,0.942857142857143
+Interface,0.5,5,surface_variation_mean,loss_d1,6,-0.8285714285714287
+Interface,0.5,5,surface_variation_mean,loss_d2,6,-0.7142857142857143
+Interface,0.5,5,planarity_mean,loss_d1,6,0.7714285714285715
+Interface,0.5,5,planarity_mean,loss_d2,6,0.7714285714285715
+Interface,0.5,5,roughness_mean,loss_d1,6,-0.7714285714285715
+Interface,0.5,5,roughness_mean,loss_d2,6,-0.7714285714285715
+Interface,0.5,5,linearity_mean,loss_d1,6,-0.7714285714285715
+Interface,0.5,5,linearity_mean,loss_d2,6,-0.7714285714285715
+Interface,0.5,5,points,loss_d1,6,0.8857142857142858
+Interface,0.5,5,points,loss_d2,6,1.0
+Interface,0.5,5,occupancy_32,loss_d1,6,-0.6571428571428573
+Interface,0.5,5,occupancy_32,loss_d2,6,-0.5428571428571429
+Interface,0.5,5,occupancy_64,loss_d1,6,-0.6571428571428573
+Interface,0.5,5,occupancy_64,loss_d2,6,-0.5428571428571429
+Interface,0.5,5,occupancy_128,loss_d1,6,-0.6571428571428573
+Interface,0.5,5,occupancy_128,loss_d2,6,-0.5428571428571429
+Interface,0.5,6,density_count_mean,loss_d1,6,0.7714285714285715
+Interface,0.5,6,density_count_mean,loss_d2,6,0.942857142857143
+Interface,0.5,6,surface_variation_mean,loss_d1,6,-0.8285714285714287
+Interface,0.5,6,surface_variation_mean,loss_d2,6,-0.7142857142857143
+Interface,0.5,6,planarity_mean,loss_d1,6,0.7714285714285715
+Interface,0.5,6,planarity_mean,loss_d2,6,0.7714285714285715
+Interface,0.5,6,roughness_mean,loss_d1,6,-0.7714285714285715
+Interface,0.5,6,roughness_mean,loss_d2,6,-0.7714285714285715
+Interface,0.5,6,linearity_mean,loss_d1,6,-0.7714285714285715
+Interface,0.5,6,linearity_mean,loss_d2,6,-0.7714285714285715
+Interface,0.5,6,points,loss_d1,6,0.8857142857142858
+Interface,0.5,6,points,loss_d2,6,1.0
+Interface,0.5,6,occupancy_32,loss_d1,6,-0.6571428571428573
+Interface,0.5,6,occupancy_32,loss_d2,6,-0.5428571428571429
+Interface,0.5,6,occupancy_64,loss_d1,6,-0.6571428571428573
+Interface,0.5,6,occupancy_64,loss_d2,6,-0.5428571428571429
+Interface,0.5,6,occupancy_128,loss_d1,6,-0.6571428571428573
+Interface,0.5,6,occupancy_128,loss_d2,6,-0.5428571428571429
+Interface,0.5,7,density_count_mean,loss_d1,6,0.7714285714285715
+Interface,0.5,7,density_count_mean,loss_d2,6,0.7714285714285715
+Interface,0.5,7,surface_variation_mean,loss_d1,6,-0.8285714285714287
+Interface,0.5,7,surface_variation_mean,loss_d2,6,-0.8285714285714287
+Interface,0.5,7,planarity_mean,loss_d1,6,0.7714285714285715
+Interface,0.5,7,planarity_mean,loss_d2,6,0.7714285714285715
+Interface,0.5,7,roughness_mean,loss_d1,6,-0.7714285714285715
+Interface,0.5,7,roughness_mean,loss_d2,6,-0.7714285714285715
+Interface,0.5,7,linearity_mean,loss_d1,6,-0.7714285714285715
+Interface,0.5,7,linearity_mean,loss_d2,6,-0.7714285714285715
+Interface,0.5,7,points,loss_d1,6,0.8857142857142858
+Interface,0.5,7,points,loss_d2,6,0.8857142857142858
+Interface,0.5,7,occupancy_32,loss_d1,6,-0.6571428571428573
+Interface,0.5,7,occupancy_32,loss_d2,6,-0.6571428571428573
+Interface,0.5,7,occupancy_64,loss_d1,6,-0.6571428571428573
+Interface,0.5,7,occupancy_64,loss_d2,6,-0.6571428571428573
+Interface,0.5,7,occupancy_128,loss_d1,6,-0.6571428571428573
+Interface,0.5,7,occupancy_128,loss_d2,6,-0.6571428571428573
