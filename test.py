@@ -1,6 +1,6 @@
 """Exploratory reproducible CPU benchmark. Run from PCGCv2 root."""
 from instrumentation import *
-from dyn_pruning import prune, geometry_score
+from interface_l1_pruning import prune, geometry_score
 import argparse, json, platform, hashlib, uuid, fcntl, tempfile, math
 from safe_runs import archive_run
 from datetime import datetime
