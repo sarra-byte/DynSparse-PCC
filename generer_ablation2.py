@@ -1,4 +1,4 @@
-from generer_cahier import *
+from generer_ablation1 import *
 from scipy.spatial import cKDTree
 FEATURES=('density_count','surface_variation','planarity','roughness','linearity')
 LABELS=('Nombre de voisins','Variation de surface','Planéité','Rugosité','Linéarité')
