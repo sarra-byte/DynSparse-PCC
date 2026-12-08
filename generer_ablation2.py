@@ -1,5 +1,6 @@
 from generer_ablation1 import *
 from scipy.spatial import cKDTree
+RATIOS = (.0625, .125, .25, .5)
 FEATURES=('density_count','surface_variation','planarity','roughness','linearity')
 LABELS=('Nombre de voisins','Variation de surface','Planéité','Rugosité','Linéarité')
 def load_ply(p):
@@ -18,11 +19,11 @@ def describe(x,q):
   for k,v in zip(FEATURES,[tree.query_ball_point(a,.01,return_length=True)-1,lo/np.where(hi>0,lo+mid+hi,np.nan),(mid-lo)/den,np.sqrt(lo),(hi-mid)/den]):res[k].append(v)
  return {k:np.concatenate(v) for k,v in res.items()}
 def main():
- p=argparse.ArgumentParser();p.add_argument('--results',type=Path,default=Path('results'));p.add_argument('--out',type=Path,default=DEFAULT);p.add_argument('--ply-root',type=Path);a=p.parse_args();out=a.out/'article_par_scene';d,src=collect(a.results,out)
+ p=argparse.ArgumentParser();p.add_argument('--results',type=Path,default=Path('results'));p.add_argument('--out',type=Path,default=DEFAULT);p.add_argument('--ply-root',type=Path);p.add_argument('--ratios', nargs='+', type=float, choices=RATIOS, default=RATIOS);p.add_argument('--numeric-only', action='store_true');a=p.parse_args();out=a.out/'article_par_scene';d,src=collect(a.results,out)
  cols=['enc_seconds','dec_seconds','enc_energy_J','dec_energy_J','GMAC_enc','GMAC_dec']
  for scene,g in d.groupby('scene'):
-  dest=out/scene;dest.mkdir(exist_ok=True);g=g[(g.ratio==0)|g.ratio.isin(RATIOS)];g.to_csv(dest/'mesures.csv',index=False);g[['scene','method','ratio','rate']+cols].to_csv(dest/'phases.csv',index=False)
-  for r in RATIOS:
+  dest=out/scene;dest.mkdir(exist_ok=True);g=g[(g.ratio==0)|g.ratio.isin(a.ratios)];g.to_csv(dest/'mesures.csv',index=False);g[['scene','method','ratio','rate']+cols].to_csv(dest/'phases.csv',index=False)
+  for r in a.ratios:
    tag=f'{r*100:g}'.replace('.','_');f,axs=plt.subplots(2,3,figsize=(11,6));f.suptitle(scene+' — '+tag+' %')
    for ax,c in zip(axs.flat,METRICS):
     for m,t in select(g,r).groupby('method'):line(ax,t,'rate',c,m)
@@ -37,6 +38,8 @@ def main():
     for m,t in select(g,r).groupby('method'):line(ax,t,'rate',c,m)
     ax.set(ylabel=c,xlabel='Checkpoint',xticks=range(1,8));ax.legend(fontsize=8)
    save(f,dest,'phases_'+tag)
+ if a.numeric_only:
+  print('Figures numériques terminées :',out);return
  def v3(name):
   matches=[n for n in src if n.endswith('/structural_analysis_v3/'+name)];assert len(matches)==1,matches;t=read(src,matches[0]);t.to_csv(out/name,index=False);return t
  o=v3('original_features.csv');r=v3('reconstruction_features.csv');l=v3('local_sensitivity.csv');audit=v3('audit.csv');contr=l.pivot(index=['scene','method','ratio','rate','feature'],columns='band',values='extra_error_mean').reset_index();contr['contrast']=contr.high-contr.low;contr.to_csv(out/'contrastes.csv',index=False)
