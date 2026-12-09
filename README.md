@@ -283,29 +283,152 @@ Seuls les onze scripts transmis dans la dernière série de fichiers sont docume
 
 En dehors de l’archive des mesures, `test.py` écrit dans le dossier indiqué par `--outdir` les fichiers `r1_C.bin`, `r1_F.bin`, `r1_H.bin`, `r1_num_points.bin` et `r1_dec.ply`, avec la même convention pour R2–R7. Ils correspondent aux coordonnées latentes compressées, caractéristiques compressées, informations auxiliaires, nombres de points et reconstruction PLY. Le PLY sauvegardé n’est pas une moyenne des répétitions.
 
-## Installation
+## Installation et reproduction énergétique ciblée
 
-Installer Git LFS avant de récupérer les données volumineuses, puis cloner le dépôt :
+### Environnement et provenance
 
-```bash
-git lfs install
-git clone https://github.com/sarra-byte/DynSparse-PCC.git
-cd DynSparse-PCC
-git lfs pull
+Les commandes suivantes ont été exécutées sur Windows/WSL2, Intel i7-6500U, Python 3.8.20, PyTorch 1.8.1 et MinkowskiEngine 0.5.4 CPU. Le clone était propre au départ ; l'environnement Conda existant `pcgcv2-cpu` a été réutilisé. Une installation complète de zéro n'a pas été validée. Les inventaires `environment.yml`, `conda_list.txt`, `pip_freeze.txt` et `environnement.txt` du ZIP accompagnant ce README décrivent cet environnement ; le YAML original contient un préfixe local à adapter et des dépendances pip non verrouillées. Pour une nouvelle installation, suivre les dépendances CPU de [PCGCv2](https://github.com/NJUVISION/PCGCv2) et [MinkowskiEngine](https://github.com/NVIDIA/MinkowskiEngine), puis vérifier `python test.py --help`.
+
+**EnergiBridge :** version locale `0.0.7`, exécutable Windows accessible depuis WSL. [Release officielle v0.0.7](https://github.com/tdurieux/EnergiBridge/releases/tag/v0.0.7), tag relevé `a26dfab343ecc27606de14352482e97023c0d0e1`. SHA-256 du binaire réellement utilisé :
+
+```text
+5829436b2232c52af10b4c1db30e2eeb079afdd5825804a8ccea78d812264fa7
 ```
 
-Si le codec est placé dans un sous-dossier `PCGCv2-official`, se positionner dans celui-ci. Installer les dépendances et checkpoints officiels de [PCGCv2](https://github.com/NJUVISION/PCGCv2), ainsi que [EnergiBridge](https://github.com/tdurieux/EnergiBridge) pour les mesures énergétiques.
+L'identité octet pour octet avec un asset officiel n'a pas été vérifiée. La version historique exacte du binaire n'est pas attestée par les anciens fichiers de configuration. Ne pas assimiler une version identique à un hash identique. Le chemin de l'exécutable est fourni par `EB_PATH`, sans dépendance à un dossier externe absent du dépôt. Le binaire n'est pas inclus dans le ZIP.
+
+### Commits et protocoles historiques
+
+| Commit | Rôle |
+|---|---|
+| `ef5e48a34759222de7dfcfb4e14ed8348e533ff1` | Parent de la révision adaptative, repère du code antérieur |
+| `4e702e80e27600bedb1c1dab0a88adfb38ea2690` | Introduction retrouvée de `adaptive_recovery_v1` dans l'historique local |
+| `f1ede026da3d636e3316fbd59a59c493106d85f2` | Révision ultérieure de test.py |
+| `6a194ecb54956590c199fb0535f111ce9cf4906f` | Commit du clone propre initial |
+| `ca0319e36da85469d27486c59ff441e966d6f1b6` | Commit publié et utilisé pour les trois nouvelles expériences |
+
+Les repères historiques ne prouvent pas le commit exact de chaque acquisition ancienne. Les configurations historiques David Dense et Interface 12,5 % ne portent pas `energy_protocol_revision` ; elles correspondent à l'ancien protocole sans récupération adaptative attestée. Global L1 25 % porte `adaptive_recovery_v1`. Les différences sont documentées dans `evolution_protocole.patch` et `commits_protocoles.txt`. Les anciens résultats sont conservés sans modification ; les nouvelles mesures ne sont pas présentées comme une reproduction numérique exacte des anciennes.
+
+### Préparer une copie de travail
+
+Le clone superficiel ci-dessous a été testé au commit initial, puis le correctif a été appliqué et publié. La variante ci-dessous récupère directement le commit publié (non réexécutée ici). Utiliser un nouveau dossier et Git LFS installé.
 
 ```bash
+GIT_LFS_SKIP_SMUDGE=1 git -c http.version=HTTP/1.1 clone --no-checkout https://github.com/sarra-byte/DynSparse-PCC.git DynSparse-PCC-reproduction
+cd DynSparse-PCC-reproduction
+GIT_LFS_SKIP_SMUDGE=1 git checkout --detach ca0319e36da85469d27486c59ff441e966d6f1b6
+git lfs pull --include="Dataset/testdata/MVUB/david_vox9_frame0000.ply,ckpts/**" --exclude=""
+git status --porcelain
 conda activate pcgcv2-cpu
+export PYTHONDONTWRITEBYTECODE=1
+export REPRO_DIR="$HOME/reproductibilite_energie"
+mkdir -p "$REPRO_DIR"
+# Remplacer ce chemin par celui du binaire Windows installé.
+export EB_PATH='/mnt/d/chemin/vers/energibridge.exe'
+set -o pipefail
+chmod +x ./tmc3 ./pc_error_d
+ldd ./tmc3
+ldd ./pc_error_d
 python test.py --help
+"$EB_PATH" --version
+sha256sum "$EB_PATH"
+sha256sum ./Dataset/testdata/MVUB/david_vox9_frame0000.ply ./ckpts/*.pth ./tmc3 ./pc_error_d
 ```
 
-Adapter le chemin de l'exécutable EnergiBridge à l'installation locale.
+Comparer les empreintes aux fichiers `input_sha256.txt` et `codec_tools_sha256.txt` du ZIP. Vérifier que le binaire est accessible et que les bibliothèques de tmc3 et pc_error_d sont présentes. Test d'acquisition réalisé sous WSL :
 
-## Reproduction des expériences
+```bash
+"$EB_PATH" -o "$(wslpath -w "$REPRO_DIR/energibridge_test.csv")" -i 500 -- ping.exe -n 12 127.0.0.1
+```
 
-Les exemples suivants utilisent Longdress. Les mêmes paramètres doivent être conservés pour les comparaisons entre méthodes.
+L'intervalle observé médian est de 500 ms, malgré le libellé ambigu de l'aide de cette version. Vérifier que la colonne `PACKAGE_ENERGY (J)` existe et progresse. Les résultats dépendent du matériel, de la charge système et de l'accès aux compteurs.
+
+### Préserver les sorties existantes
+
+Les destinations Global L1 sont imposées par le script. Dans le clone testé, les deux dossiers de résultats canoniques étaient absents, mais les sorties étaient présentes. Les sorties ont été déplacées vers une sauvegarde hors dépôt, sans suppression. Avant toute relance, vérifier les six destinations ci-dessous ; si des résultats existent, utiliser une autre copie de travail plutôt que les écraser.
+
+```bash
+export BACKUP_DIR="$REPRO_DIR/backup_output_$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$BACKUP_DIR/david_vox9_frame0000-25pct"
+if [ -e ./output/david_vox9_frame0000-dense ]; then
+  mv ./output/david_vox9_frame0000-dense "$BACKUP_DIR/"
+fi
+if [ -e ./output/david_vox9_frame0000-25pct/global_l1_physic ]; then
+  mv ./output/david_vox9_frame0000-25pct/global_l1_physic "$BACKUP_DIR/david_vox9_frame0000-25pct/"
+fi
+```
+
+### Commandes testées : David, R7 uniquement
+
+`--only-rate 7` conserve l'identité du checkpoint R7 (nominal 0,4 bpp), contrairement à `--max_rates 1`. Les sept checkpoints restent nécessaires pour la vérification des empreintes. Exécuter Dense avant Global L1. Interface 12,5 % est un complément, non demandé initialement.
+
+**Dense**
+
+```bash
+python -u test.py \
+  --filedir ./Dataset/testdata/MVUB/david_vox9_frame0000.ply \
+  --outdir ./output/david_vox9_frame0000-dense/dense \
+  --resultdir ./results/david_vox9_frame0000-dense/dense \
+  --mode dense \
+  --scaling_factor 1.0 --rho 1.0 --res 1024 \
+  --max_rates 7 --only-rate 7 --repeats 3 --threads 2 \
+  --warmup 0 --mem-period 0.1 --profiling simultaneous \
+  --energy_source energibridge --eb_path "$EB_PATH" --eb_interval 500 \
+  2>&1 | tee "$REPRO_DIR/dense_R7.log"
+```
+
+**Global L1 25 %**
+
+```bash
+python -u test.py \
+  --filedir ./Dataset/testdata/MVUB/david_vox9_frame0000.ply \
+  --outdir ./output/david_vox9_frame0000-25pct/global_l1_physic \
+  --resultdir ./results/david_vox9_frame0000-25pct/global_l1_physic \
+  --method global_l1 \
+  --mode physic \
+  --ratio 0.25 \
+  --scaling_factor 1.0 --rho 1.0 --res 1024 \
+  --max_rates 7 --only-rate 7 --repeats 3 --threads 2 \
+  --warmup 0 --mem-period 0.1 --profiling simultaneous \
+  --energy_source energibridge --eb_path "$EB_PATH" --eb_interval 500 \
+  --baseline-dir ./results/david_vox9_frame0000-dense/dense \
+  2>&1 | tee "$REPRO_DIR/global_l1_25_R7.log"
+```
+
+**Interface 12,5 %**
+
+```bash
+python -u test.py \
+  --filedir ./Dataset/testdata/MVUB/david_vox9_frame0000.ply \
+  --outdir ./output/reproduction_R7/david_vox9_frame0000-12.5pct/physic \
+  --resultdir ./results/reproduction_R7/david_vox9_frame0000-12.5pct/physic \
+  --method interface \
+  --mode physic \
+  --ratio 0.125 \
+  --scaling_factor 1.0 --rho 1.0 --res 1024 \
+  --max_rates 7 --only-rate 7 --repeats 3 --threads 2 \
+  --warmup 0 --mem-period 0.1 --profiling simultaneous \
+  --energy_source energibridge --eb_path "$EB_PATH" --eb_interval 500 \
+  2>&1 | tee "$REPRO_DIR/interface_12_5_R7.log"
+```
+
+Après chaque commande, vérifier immédiatement `echo $?` (attendu 0). Les dossiers `diagnostics.csv` et `repetitions.csv` doivent contenir les répétitions 0, 1, 2 à R7 ; `raw.csv` doit contenir une ligne R7. Vérifier `enc_valid`, `dec_valid`, les valeurs finies et positives, les empreintes et le protocole dans `config.json`. Ne pas reprendre une ancienne expérience avec une configuration différente.
+
+### Résultats de la nouvelle reproduction (médianes)
+
+| Configuration | Énergie (J) | Latence (s) | RSS (MiB) | bpp | D1 (dB) | D2 (dB) |
+|---|---:|---:|---:|---:|---:|---:|
+| Dense_R7 | 455.597 | 43.584 | 838.38 | 0.381769 | 72.9183 | 76.8766 |
+| Interface_12_5_R7 | 359.001 | 35.526 | 827.56 | 0.381721 | 72.8471 | 76.6730 |
+| Global_L1_25_R7 | 196.195 | 21.717 | 850.35 | 0.381769 | 72.9190 | 76.8774 |
+
+Les neuf répétitions principales ont des fenêtres encodeur et décodeur valides. Une fenêtre de repos Interface (répétition 1) est invalide par insuffisance d'échantillons ; seule la puissance de repos est exclue, pas l'énergie brute du codec. Dense et Interface utilisent des acquisitions uniques ; Global L1 utilise des lots de récupération encodeur de 5, 4 et 5 exécutions, et des acquisitions uniques décodeur. Le même algorithme adaptatif est utilisé, mais les fenêtres effectives diffèrent. L'énergie de lot est divisée par le nombre d'exécutions, sans remplacer la latence principale. Les médianes des totaux sont calculées par répétition, non par addition des médianes des phases. La comparaison est descriptive, à ratios différents, sur un seul nuage et trois répétitions. Le RSS Global L1 augmente dans cette nouvelle mesure.
+
+Le ZIP `DynSparse-PCC_Reproductibilite_Energie.zip` accompagnant ce README contient les configurations, traces, logs, inventaires et commandes ; il ne contient ni les nuages ni les checkpoints ni les CSV historiques déjà publiés. Les nouvelles mesures restent séparées des 1 134 répétitions historiques. L'audit fourni contrôle la cohérence des CSV et la monotonie des compteurs, sans recalcul indépendant des fenêtres interpolées.
+
+## Reproduction des expériences complètes (R1–R7)
+
+Les exemples suivants utilisent Longdress et illustrent les commandes de la version actuelle ; ils ne constituent pas une attestation de relance des mesures historiques. Les mêmes paramètres doivent être conservés pour les comparaisons entre méthodes.
 
 ### 1. Référence Dense
 
@@ -317,7 +440,7 @@ python -u test.py \
   --mode dense --scaling_factor 1.0 --rho 1.0 --res 1024 \
   --max_rates 7 --repeats 3 --threads 2 \
   --energy_source energibridge \
-  --eb_path ../../EnergieBridge/energibridge.exe --eb_interval 500
+  --eb_path "$EB_PATH" --eb_interval 500
 ```
 
 ### 2. Interface L1 — pruning physique à 25 %
@@ -331,7 +454,7 @@ python -u test.py \
   --scaling_factor 1.0 --rho 1.0 --res 1024 \
   --max_rates 7 --repeats 3 --threads 2 \
   --energy_source energibridge \
-  --eb_path ../../EnergieBridge/energibridge.exe --eb_interval 500 \
+  --eb_path "$EB_PATH" --eb_interval 500 \
   --baseline-dir ./results/longdress_vox10_1300-dense/dense
 ```
 
@@ -346,7 +469,7 @@ python -u test.py \
   --scaling_factor 1.0 --rho 1.0 --res 1024 \
   --max_rates 7 --repeats 3 --threads 2 \
   --energy_source energibridge \
-  --eb_path ../../EnergieBridge/energibridge.exe --eb_interval 500 \
+  --eb_path "$EB_PATH" --eb_interval 500 \
   --baseline-dir ./results/longdress_vox10_1300-dense/dense
 ```
 
