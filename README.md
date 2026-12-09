@@ -440,4 +440,4 @@ La perspective principale est le développement d'un pruning dynamique adapté a
 - [EnergiBridge](https://github.com/tdurieux/EnergiBridge)
 - [CloudCompare](https://www.cloudcompare.org/)
 
-Les composants amont, checkpoints et jeux de données restent soumis à leurs licences et conditions d'utilisation respectives.
+
