@@ -90,6 +90,8 @@ def validate_reference(root, cfg, allow_legacy_energy=False):
         if allow_legacy_energy and c.get('energy_protocol_revision','legacy')=='legacy' and cfg.get('energy_protocol_revision')=='adaptive_recovery_v1':
             print('[WARNING] Legacy Dense: descriptive comparison only; energy protocols differ.', flush=True)
         else: differences.append('energy_protocol_revision')
+    if c.get('only_rate') != cfg.get('only_rate'): differences.append('only_rate')
+    if cfg.get('only_rate') is not None and c.get('eb_sha256') != cfg.get('eb_sha256'): differences.append('eb_sha256')
     expected=set(map(str,range(1,int(cfg['max_rates'])+1)))
     h=c.get('checkpoint_sha256',{}); ref=cfg.get('checkpoint_sha256',{})
     if set(h)!=expected or h!=ref or not all(h.values()): differences.append('checkpoint_sha256')
@@ -99,7 +101,7 @@ def validate_reference(root, cfg, allow_legacy_energy=False):
 
 def validate_raw(root,c):
     d=pd.read_csv(Path(root)/'raw.csv',float_precision='round_trip')
-    if set(d.rate)!=set(range(1,int(c['max_rates'])+1)) or d.rate.duplicated().any() or not (d.repeats_completed==int(c['repeats'])).all():
+    if set(d.rate)!=({int(c['only_rate'])} if c.get('only_rate') is not None else set(range(1,int(c['max_rates'])+1))) or d.rate.duplicated().any() or not (d.repeats_completed==int(c['repeats'])).all():
         raise ValueError('Incomplete or duplicate rates: '+str(root))
     if not (d['mode']==c['mode']).all(): raise ValueError('CSV mode mismatch: '+str(root))
     if not np.isfinite(d[MACS].to_numpy(dtype=float)).all() or (d[MACS]<0).any().any():

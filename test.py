@@ -251,6 +251,7 @@ def finalize(root, rows, expected, baseline=None):
     if baseline and cfg['mode']!='dense':
         try: compare(root,baseline,summary,df)
         except (ValueError,FileNotFoundError) as exc: log(f'[Comparison] {exc}')
+    if cfg.get('only_rate') is not None: return  # no multi-rate plots for targeted reproduction
     if cfg.get('method')=='global_l1':
         from plot_global_l1 import generate_global
     else:
@@ -277,6 +278,7 @@ def main():
     p.add_argument('--plots-only',action='store_true')
     p.add_argument('--baseline-dir',help='Dense experiment directory for before/after comparison')
     p.add_argument('--method',choices=['interface','global_l1'],default='interface')
+    p.add_argument('--only-rate',type=int,choices=range(1,8),default=None)
     a=p.parse_args()
     global_l1=a.method=='global_l1' and a.mode!='dense'
     folder='global_l1_'+a.mode if global_l1 else a.mode
@@ -303,6 +305,7 @@ def main():
     if a.idle_seconds<=0 or a.mem_period<=0: p.error("Invalid monitoring interval")
     torch.set_num_threads(a.threads); torch.manual_seed(0)
     if not 1 <= a.max_rates <= 7 or a.repeats < 1 or a.threads < 1: p.error("Invalid rates, repeats or threads")
+    if a.only_rate is not None and a.only_rate > a.max_rates: p.error('--only-rate exceeds --max_rates')
     if not 0 <= a.ratio < 1: p.error("Invalid pruning ratio")
     started=time.perf_counter()
     log(f"DynSparse-PCC | {a.mode} | CPU threads={a.threads} | rates={a.max_rates} | repeats={a.repeats} | energy={a.energy_source}")
@@ -313,6 +316,8 @@ def main():
     try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     except BlockingIOError: p.error('Another benchmark is running in this repository')
     config=dict({k:v for k,v in vars(a).items() if k not in ('resume','overwrite','retry_invalid_energy','plots_only','baseline_dir')},torch=torch.__version__,platform=platform.platform(),input_sha256=hashlib.sha256(Path(a.filedir).read_bytes()).hexdigest())
+    if a.only_rate is None: config.pop('only_rate',None)
+    if a.energy_source=='energibridge': config['eb_sha256']=hashlib.sha256(Path(a.eb_path).read_bytes()).hexdigest()
     config['energy_protocol_revision']='adaptive_recovery_v1'
     if not global_l1: config.pop('method',None)
     else: config['global_l1_revision']='1'
@@ -352,6 +357,7 @@ def main():
     x=load_sparse_tensor(a.filedir,device); xi=scale_sparse_tensor(x,factor=a.scaling_factor) if a.scaling_factor!=1 else x
     rates=['0.025','0.05','0.10','0.15','0.25','0.3','0.4']
     for r,rate in enumerate(rates[:a.max_rates],1):
+        if a.only_rate is not None and r != a.only_rate: continue
         if all(complete(r,rep) for rep in range(a.repeats)): continue
         rate_start=time.perf_counter()
         log(f'\n[RATE {r}/{a.max_rates}] nominal checkpoint {rate} bpp: loading model...')
