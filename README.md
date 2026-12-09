@@ -49,7 +49,6 @@ Le protocole principal comprend 6 scènes × 7 checkpoints × (1 référence Den
 
 ## Organisation réelle des résultats
 
-Les chemins suivants reproduisent le contenu de l’archive `results(3).zip`. Les suffixes ajoutés lors du téléchargement des scripts (par exemple `(1)` ou `(7)`) ne font pas partie des noms utilisés par leurs imports Python.
 
 ```text
 results/
