@@ -52,6 +52,7 @@ Le protocole principal comprend 6 scènes × 7 checkpoints × (1 référence Den
 
 ```text
 results/
+├── Résultats-visualisation/
 ├── Résultats-details-de-chaque-nuage/
 └── Résultats-de-comparaison-obtenu/
     ├── comparaison-de-methode-interfaces/
